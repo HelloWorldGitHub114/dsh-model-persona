@@ -9,6 +9,7 @@ window.__ModuleLoader__.load({
     const DICT = {
       zh: {
         language: 'zh', title: '模型人设', testTitle: '测试模型匹配', modelId: '模型 ID', test: '测试',
+        modelPlaceholder: '输入模型 ID，如 gpt-6.3-astra', modelSelectPlaceholder: '选择已配置模型或输入模型 ID', clearInput: '清空',
         noMatch: '没有匹配到已启用的规则。', score: '匹配分值', keyword: '命中关键词',
         ruleSource: '规则来源', personaSource: '正文来源', preview: '预览人设正文',
         rules: '人设规则', newRule: '+ 新增版本/自定义规则', edit: '编辑', enabled: '启用',
@@ -44,6 +45,7 @@ window.__ModuleLoader__.load({
       },
       en: {
         language: 'en', title: 'Model Personas', testTitle: 'Test a model match', modelId: 'Model ID', test: 'Test',
+        modelPlaceholder: 'Enter a model ID, e.g. gpt-6.3-astra', modelSelectPlaceholder: 'Pick a configured model or enter a model ID', clearInput: 'Clear',
         noMatch: 'No enabled rule matches this model.', score: 'Score', keyword: 'Matched keyword',
         ruleSource: 'Rule source', personaSource: 'Persona source', preview: 'Preview persona text',
         rules: 'Persona rules', newRule: '+ Add version or custom rule', edit: 'Edit', enabled: 'Enabled',
@@ -151,6 +153,7 @@ window.__ModuleLoader__.load({
 `
 
     const titleFor = (rule, locale) => locale === 'en' ? rule.nameEn : rule.name
+    const MODEL_LIST_ID = 'mp-available-models'
     const draftFor = rule => ({
       id: rule?.id ?? '', name: rule?.name ?? '', nameEn: rule?.nameEn ?? '', match: rule?.match.join(', ') ?? '',
       persona: rule?.persona ?? '', content: rule?.content ?? '',
@@ -163,6 +166,7 @@ window.__ModuleLoader__.load({
       const [notice, setNotice] = React.useState('')
       const [error, setError] = React.useState('')
       const [model, setModel] = React.useState('')
+      const [availableModels, setAvailableModels] = React.useState([])
       const [result, setResult] = React.useState(null)
       const [editor, setEditor] = React.useState(null)
       const [assetsRuleId, setAssetsRuleId] = React.useState(null)
@@ -170,6 +174,7 @@ window.__ModuleLoader__.load({
       const [confirmKey, setConfirmKey] = React.useState('')
       const life = React.useRef(null)
       const pending = React.useRef(false)
+      const testInputRef = React.useRef(null)
       React.useSyncExternalStore(localeStore.subscribe, localeStore.getSnapshot)
       const locale = t('language')
 
@@ -179,6 +184,11 @@ window.__ModuleLoader__.load({
         request('/status', controller.signal).then(
           next => { if (!controller.signal.aborted) setStatus(next) },
           failure => { if (!controller.signal.aborted) setError(failure.message) },
+        )
+        // 异步加载当前已配置模型作为下拉候选项，失败时静默降级为纯手动输入。
+        request('/models', controller.signal).then(
+          next => { if (!controller.signal.aborted && Array.isArray(next.models)) setAvailableModels(next.models) },
+          () => {},
         )
         return () => controller.abort()
       }, [])
@@ -436,9 +446,28 @@ window.__ModuleLoader__.load({
           },
         },
         element('input', {
-          className: 'mp-test-input', 'aria-label': t('modelId'), placeholder: 'gpt-6.3-astra',
-          value: model, onChange: event => { setModel(event.target.value); setResult(null) }, disabled: busy, required: true,
+          ref: testInputRef,
+          className: 'mp-test-input',
+          list: availableModels.length ? MODEL_LIST_ID : undefined,
+          'aria-label': t('modelId'),
+          placeholder: availableModels.length ? t('modelSelectPlaceholder') : t('modelPlaceholder'),
+          value: model,
+          onChange: event => { setModel(event.target.value); setResult(null) },
+          disabled: busy,
+          required: true,
         }),
+        model && button('clearInput', () => {
+          setModel('')
+          setResult(null)
+          testInputRef.current?.focus()
+        }),
+        availableModels.length > 0 && element('datalist', { id: MODEL_LIST_ID },
+          ...availableModels.map(item => {
+            const detail = [item.providerName || item.provider, item.name && item.name !== item.id ? item.name : '']
+              .filter(Boolean).join(' · ')
+            return element('option', { key: `${item.provider}:${item.id}`, value: item.id }, detail || undefined)
+          }),
+        ),
         button('test', undefined, { type: 'submit', disabled: busy || !model.trim(), className: 'mp-primary' })),
         result && element('div', { className: 'mp-result', role: 'status' }, hit ? [
           element('strong', { key: 'name' }, titleFor(hit.rule, locale)),

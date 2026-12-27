@@ -18,7 +18,7 @@ const TINY_PNG = Buffer.from([
 ])
 const TINY_WEBP = Buffer.from('RIFF\x10\x00\x00\x00WEBPVP8 \x04\x00\x00\x00\x00\x00\x00\x00', 'binary')
 
-function fixture(testContext, configure = () => ({}), services = true) {
+function fixture(testContext, configure = () => ({}), services = true, llm = undefined) {
   const root = mkdtempSync(join(tmpdir(), 'dsh-model-persona-'))
   testContext.after(() => rmSync(root, { recursive: true, force: true }))
   const sections = new Map()
@@ -36,6 +36,7 @@ function fixture(testContext, configure = () => ({}), services = true) {
         dshHomePath: (...parts) => join(root, ...parts),
         connection: services ? { fetch: { register: register(routes, 'path') } } : undefined,
         commands: services ? { register: register(commands, 'name') } : undefined,
+        llm,
       }[key]
     },
     effect(registerEffect) { disposers.push(registerEffect()) },
@@ -50,7 +51,7 @@ function fixture(testContext, configure = () => ({}), services = true) {
   async function request(path, body, status = 200) {
     const route = routes.get(`${API}${path}`)
     assert.ok(route, `缺少路由 ${path}`)
-    const method = path === '/status' ? 'GET' : 'POST'
+    const method = path === '/status' || path === '/models' ? 'GET' : 'POST'
     assert.deepEqual(route.methods, [method])
     assert.equal(route.requestBody, 'buffered')
     const response = await route.fetch(new Request(`http://localhost${API}${path}`, {
@@ -361,7 +362,7 @@ test('connection 与 commands 在插件启动后异步就绪时仍可完成注�
   const cmds = { register: register(commands, 'name') }
   waiters.get('connection')({ get: k => k === 'connection' ? conn : undefined, effect: fn => fn() })
   waiters.get('commands')({ get: k => k === 'commands' ? cmds : undefined, effect: fn => fn() })
-  assert.equal(routes.size, 12)
+  assert.equal(routes.size, 13)
   assert.ok(commands.has('model-persona-clear'))
   const resp = await routes.get('/api/dsh-model-persona/status').fetch(new Request('http://localhost/api/dsh-model-persona/status'))
   assert.equal(resp.status, 200)
@@ -554,4 +555,43 @@ test('按需下载参考图支持双源兜底、SHA-256 校验与批量跳过已
   const chibi = await plugin.request('/asset/download', { id: 'deepseek', key: 'chibi' })
   assert.equal(chibi.downloaded[0].filename, 'chibi.webp')
   assert.ok(plugin.prompt('deepseek-v4.1-flash').endsWith('/deepseek/chibi.webp'))
+})
+
+test('已配置模型列表接口聚合各供应商模型、按 ID 去重并容忍单供应商失败', async context => {
+  const emptyPlugin = fixture(context)
+  assert.deepEqual(await emptyPlugin.request('/models'), { ok: true, models: [] })
+
+  const mockLlm = {
+    listProviders: () => [
+      { id: 'deepseek-api', name: 'DeepSeek' },
+      { id: 'broken-provider', name: 'Broken' },
+      { id: 'custom-relay', name: 'Custom Relay' },
+    ],
+    listModels: async provider => {
+      if (provider === 'deepseek-api') {
+        return [
+          { provider, id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash' },
+          { provider, id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro' },
+        ]
+      }
+      if (provider === 'broken-provider') throw new Error('network error')
+      if (provider === 'custom-relay') {
+        return [
+          { provider, id: 'deepseek-v4.1-flash', name: 'Duplicate Flash' },
+          { provider, id: 'gpt-6.3-astra', name: 'GPT-6.3 Astra' },
+        ]
+      }
+      return []
+    },
+  }
+  const plugin = fixture(context, () => ({}), true, mockLlm)
+  const listed = await plugin.request('/models')
+  assert.deepEqual(listed, {
+    ok: true,
+    models: [
+      { id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash', provider: 'deepseek-api', providerName: 'DeepSeek' },
+      { id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', provider: 'deepseek-api', providerName: 'DeepSeek' },
+      { id: 'gpt-6.3-astra', name: 'GPT-6.3 Astra', provider: 'custom-relay', providerName: 'Custom Relay' },
+    ],
+  })
 })
