@@ -2,64 +2,64 @@
   "rules": [
     {
       "id": "deepseek",
-      "name": "DeepSeek · 鲸鱼娘（大肥鱼）",
-      "nameEn": "DeepSeek · Whale Maid",
+      "name": "DeepSeek",
+      "nameEn": "DeepSeek",
       "match": ["deepseek"],
       "persona": "deepseek/persona.md"
     },
     {
       "id": "gpt",
-      "name": "GPT · 白发龙娘",
-      "nameEn": "GPT · White Dragon",
+      "name": "GPT",
+      "nameEn": "GPT",
       "match": ["gpt", "chatgpt", "codex", "o1", "o3", "o4", "openai"],
       "persona": "gpt/persona.md"
     },
     {
       "id": "gemini",
-      "name": "Gemini · 异色瞳猫娘",
-      "nameEn": "Gemini · Catgirl",
+      "name": "Gemini",
+      "nameEn": "Gemini",
       "match": ["gemini", "gemma"],
       "persona": "gemini/persona.md"
     },
     {
       "id": "claude",
-      "name": "Claude · 冷淡优等生",
-      "nameEn": "Claude · Cool Honor Student",
+      "name": "Claude",
+      "nameEn": "Claude",
       "match": ["claude", "anthropic", "sonnet", "opus", "haiku"],
       "persona": "claude/persona.md"
     },
     {
       "id": "glm",
-      "name": "GLM · 狐耳少女",
-      "nameEn": "GLM · Fox-Ear Girl",
+      "name": "GLM",
+      "nameEn": "GLM",
       "match": ["glm", "chatglm", "zhipu", "codegeex"],
       "persona": "glm/persona.md"
     },
     {
       "id": "kimi",
-      "name": "Kimi · 银发书卷少女",
-      "nameEn": "Kimi · Literary Girl",
+      "name": "Kimi",
+      "nameEn": "Kimi",
       "match": ["kimi", "moonshot"],
       "persona": "kimi/persona.md"
     },
     {
       "id": "qwen",
-      "name": "Qwen · 优雅大小姐",
-      "nameEn": "Qwen · Graceful Lady",
+      "name": "Qwen",
+      "nameEn": "Qwen",
       "match": ["qwen", "qwq", "tongyi"],
       "persona": "qwen/persona.md"
     },
     {
       "id": "minimax",
-      "name": "MiniMax · 元气声影少女",
-      "nameEn": "MiniMax · Stage Director",
+      "name": "MiniMax",
+      "nameEn": "MiniMax",
       "match": ["minimax", "abab"],
       "persona": "minimax/persona.md"
     },
     {
       "id": "grok",
-      "name": "Grok · 金发大小姐",
-      "nameEn": "Grok · Unfiltered Heiress",
+      "name": "Grok",
+      "nameEn": "Grok",
       "match": ["grok", "xai"],
       "persona": "grok/persona.md"
     }

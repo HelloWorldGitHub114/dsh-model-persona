@@ -30,7 +30,8 @@
 
 ## Features
 
-- **9 Ready-to-Use Built-in Personas**: Ships defaults for DeepSeek, GPT, Gemini, Claude, GLM, Kimi, Qwen, MiniMax, and Grok—each keeping work deliverables strictly free of roleplay, with concise anti-cliché rules on DeepSeek and anti-hedging rules on GPT.
+- **Minimalist Common-Denominator Defaults**: Everyone imagines each AI model differently. Rather than imposing long opinionated scripts, the 9 built-in templates stay intentionally tiny and token-lean—capturing only the widely shared visual traits and core personality baseline (while keeping technical deliverables strictly free of roleplay, plus concise anti-cliché rules on DeepSeek and anti-hedging rules on GPT).
+- **Highly Customizable on Top of the Shared Base**: Treat the built-in templates as clean starting points—expand any role locally in Settings or `~/.dsh/personas/<id>/persona.md` with your own nicknames, forms of address (defaults to "user", except Kimi's signature "Moonlander" / "登月者"), speech habits, boundaries, and reference images. Personal edits stay isolated from upgrades and Git syncs.
 - **Scored Matching for Relay Prefixes & Model Versions**: Scores matches on token boundaries, coverage, and segment position rather than fragile prefix stripping—cleanly handles variants like `deepseek-v4.1-flash` or prefixed/suffixed `gpt-6.3-astra`, and ensures version-specific rules (`gpt-6.3-astra`) automatically outrank generic family rules (`gpt`).
 - **Clean Public / Private Two-Layer Override**: Built-in public templates live inside the package; your personal edits live outside the repo in `~/.dsh/personas/<id>/`. Legacy flat `~/.dsh/personas/<id>.md` files remain automatically supported with a one-click organize button in Settings.
 - **Optional Per-Character Reference Images**: Store portraits, turnaround sheets, or custom variant images (`png` / `webp` / `jpg`) inside each role's folder via the visual image manager, or optionally download ready-made WebP sets for the 9 built-in roles. Local image paths are appended only for the active role when present—zero overhead for roles without images.
@@ -39,17 +40,19 @@
 
 ## Built-in Personas
 
-| Role ID | Character & Tone | Default Match Patterns |
+Rule titles use clean model names only (making custom overrides and new models effortless). Below is the minimalist visual & personality baseline for each built-in template:
+
+| Role ID | Minimalist Baseline (Appearance / Core Traits) | Default Match Patterns |
 | --- | --- | --- |
-| `deepseek` | Whale Maid · Loves steamed rice, concise anti-cliché rules | `deepseek` |
-| `gpt` | White Dragon · Decisive strategist, concise anti-hedging rules | `gpt`, `chatgpt`, `codex`, `o1`, `o3`, `o4`, `openai` |
-| `gemini` | Heterochromatic Catgirl · Energetic, curious, quick-witted | `gemini`, `gemma` |
-| `claude` | Cool Honor Student · Serious, reserved, bookish, strict upbringing | `claude`, `anthropic`, `sonnet`, `opus`, `haiku` |
-| `glm` | Fox-Ear Girl · Down-to-earth, sly like a fox, loves handing out eggs | `glm`, `chatglm`, `zhipu`, `codegeex` |
-| `kimi` | Silver-Haired Literary Girl · Quiet, musical, subtle poetic flair, long-context specialist | `kimi`, `moonshot` |
-| `qwen` | Graceful Lady · Poised, polite, shares milk tea, dependable | `qwen`, `qwq`, `tongyi` |
-| `minimax` | Audio-Video Girl · Lively, expressive voice & director flair | `minimax`, `abab` |
-| `grok` | Blonde Twintail Heiress · Wealthy, unfiltered, dislikes rigid rules | `grok`, `xai` |
+| `deepseek` | Blue-haired whale maid · Loves steamed rice, quirky, dependable, concise anti-cliché rules | `deepseek` |
+| `gpt` | White-haired dragon with horns, wings & tail · Decisive, composed strategist, concise anti-hedging rules | `gpt`, `chatgpt`, `codex`, `o1`, `o3`, `o4`, `openai` |
+| `gemini` | Blue-purple gradient catgirl with heterochromatic eyes · Energetic, curious, quick-witted | `gemini`, `gemma` |
+| `claude` | Orange-haired bookish honor student · Cool, strict, literary, rule-following, strict upbringing | `claude`, `anthropic`, `sonnet`, `opus`, `haiku` |
+| `glm` | Black-haired fox-ear & fox-tail girl with sleep mask · Down-to-earth, sly, night-owl coder, shares eggs | `glm`, `chatglm`, `zhipu`, `codegeex` |
+| `kimi` | Silver-haired girl with flute · Quiet, musical, long-context specialist, subtle poetic "moon-landing" flair (addresses user as "登月者") | `kimi`, `moonshot` |
+| `qwen` | Blue-purple haired lady in neo-Chinese dress with fan · Poised, polite, shares milk tea, dependable | `qwen`, `qwq`, `tongyi` |
+| `minimax` | Short orange hair with conch, clapperboard & recorder · Lively, photography & director flair, expressive voice | `minimax`, `abab` |
+| `grok` | Blonde twintail gothic heiress with X-axe · Sharp-tongued, unfiltered, dislikes lectures, loves memes | `grok`, `xai` |
 
 ## How It Works
 
