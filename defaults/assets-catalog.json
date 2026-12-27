@@ -1,22 +1,46 @@
 {
-  "schemaVersion": 1,
-  "repository": "HelloWorldGitHub114/dsh-model-persona-assets",
-  "repositoryUrl": "https://github.com/HelloWorldGitHub114/dsh-model-persona-assets",
+  "schemaVersion": 2,
+  "repository": "HelloWorldGitHub114/ai-persona-assets",
+  "repositoryUrl": "https://github.com/HelloWorldGitHub114/ai-persona-assets",
   "baseUrls": [
-    "https://cdn.jsdelivr.net/gh/HelloWorldGitHub114/dsh-model-persona-assets@main/",
-    "https://raw.githubusercontent.com/HelloWorldGitHub114/dsh-model-persona-assets/main/"
+    "https://cdn.jsdelivr.net/gh/HelloWorldGitHub114/ai-persona-assets@main/",
+    "https://raw.githubusercontent.com/HelloWorldGitHub114/ai-persona-assets/main/"
   ],
   "license": "CC BY-NC-SA 4.0",
-  "licenseNotice": "Community fan-art reference assets. Non-commercial personal use only; retain original creator attribution.",
-  "licenseNoticeZh": "社区二创参考图素材，遵循 CC BY-NC-SA 4.0（署名、非商业性使用、相同方式共享），仅限个人非商业使用。",
+  "licenseNotice": "Community fan-art reference assets for personal non-commercial learning and creation only. Retain creator credits; contact via GitHub Issue for removal within 24 hours.",
+  "licenseNoticeZh": "社区二创参考图素材，仅限个人非商业学习与创作使用，请保留原作者署名；如原作者不希望作品被收录，请提交 Issue，将在 24 小时内移除。",
+  "series": {
+    "core": {
+      "label": "核心立绘与三视图",
+      "labelEn": "Core Portraits & Turnarounds",
+      "description": "正面立绘与标准正侧背三视图（默认下载包）"
+    },
+    "board": {
+      "label": "完整设定板（表情/服装/道具）",
+      "labelEn": "Full Character Boards",
+      "description": "lmy414/ai-chan-sheets 横版完整设定板（含三视图、8 表情、4 服装拆解与 7 项道具细节）及精选皮肤"
+    },
+    "chibi-sheet": {
+      "label": "二头身 Q 版三视图",
+      "labelEn": "Chibi Turnaround Sheets",
+      "description": "纯白底二头身正侧背 Q 版三视图系列"
+    },
+    "mini": {
+      "label": "原作者小身版与差分",
+      "labelEn": "Mini Portraits & Variants",
+      "description": "ZipZipPipe 原版纯白底《大 AI 与小 AI 们》小身立绘与官方差分"
+    }
+  },
   "characters": {
     "deepseek": {
       "name": "DeepSeek",
+      "personaPath": "characters/deepseek/persona.md",
       "credit": "上善无形（原角色） · ZipZipPipe（女仆二设）",
       "license": "CC BY-NC-SA 4.0",
       "assets": [
         {
           "key": "portrait",
+          "series": "core",
           "filename": "portrait.webp",
           "path": "characters/deepseek/portrait.webp",
           "label": "正面立绘",
@@ -27,10 +51,12 @@
           "sha256": "01118f72855658b19ce33b165a39714a5045296a037d5796ce95f0662cbbd26a",
           "default": true,
           "credit": "上善无形（原角色） · ZipZipPipe（女仆二设）",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
         },
         {
           "key": "sheet",
+          "series": "core",
           "filename": "sheet.webp",
           "path": "characters/deepseek/sheet.webp",
           "label": "三视图",
@@ -41,31 +67,116 @@
           "sha256": "fb2134734eccce87467438afb68e0423c489e6ae459658d3ccb46db85ca4f7cc",
           "default": true,
           "credit": "上善无形（原角色） · ZipZipPipe（女仆二设）",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
         },
         {
-          "key": "chibi",
-          "filename": "chibi.webp",
-          "path": "characters/deepseek/chibi.webp",
-          "label": "Q版三视图",
-          "labelEn": "Chibi Sheet",
-          "width": 1448,
-          "height": 1086,
-          "bytes": 267978,
-          "sha256": "16b266fc64f5dfa12fbf17a122c5f0828b797c7460f7602beae3b331a4911b1f",
+          "key": "board",
+          "series": "board",
+          "filename": "board.webp",
+          "path": "characters/deepseek/board.webp",
+          "label": "完整设定板",
+          "labelEn": "Full Board",
+          "width": 4200,
+          "height": 2875,
+          "bytes": 778158,
+          "sha256": "7fcdc5d5155acc9db5483393f3a2ba7c403adaebff521cbb79993cb47c3b31b3",
           "default": false,
-          "credit": "上善无形（原角色） · ZipZipPipe / YunYueSama（二创参考）",
-          "license": "CC BY-NC-SA 4.0"
+          "credit": "lmy414（设定板补全） · 上善无形（原角色） · ZipZipPipe（女仆二设）",
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://github.com/lmy414/ai-chan-sheets"
+        },
+        {
+          "key": "board-winter-1",
+          "series": "board",
+          "filename": "board-winter-chibi-1.webp",
+          "path": "characters/deepseek/board-winter-chibi-1.webp",
+          "label": "冬装小肥鱼 Q 版设定板 1",
+          "labelEn": "Winter Chibi Board 1",
+          "width": 4200,
+          "height": 2531,
+          "bytes": 718612,
+          "sha256": "dbe05a6f73411bcd02af6994bc126f1f26dc2983e92027179c2d1a2e713230e7",
+          "default": false,
+          "credit": "lmy414（设定板补全） · 上善无形 / ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://github.com/lmy414/ai-chan-sheets"
+        },
+        {
+          "key": "board-winter-2",
+          "series": "board",
+          "filename": "board-winter-chibi-2.webp",
+          "path": "characters/deepseek/board-winter-chibi-2.webp",
+          "label": "冬装小肥鱼 Q 版设定板 2",
+          "labelEn": "Winter Chibi Board 2",
+          "width": 4200,
+          "height": 2607,
+          "bytes": 710124,
+          "sha256": "c4231e082f8b6e259fca61e3c3a0ce072034de479e34014a7ff305e509335d8f",
+          "default": false,
+          "credit": "lmy414（设定板补全） · 上善无形 / ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://github.com/lmy414/ai-chan-sheets"
+        },
+        {
+          "key": "mini",
+          "series": "mini",
+          "filename": "mini.webp",
+          "path": "characters/deepseek/mini.webp",
+          "label": "小身版立绘",
+          "labelEn": "Mini Portrait",
+          "width": 720,
+          "height": 1280,
+          "bytes": 78728,
+          "sha256": "853064327feb6d91b380046d1557977b0db464a9c0b9c20b1e04b29fdc6a4ccb",
+          "default": false,
+          "credit": "上善无形（原角色） · ZipZipPipe（《大 AI 与小 AI 们》）",
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.bilibili.com/video/BV1tE9XBbErS/"
+        },
+        {
+          "key": "variant-notebook",
+          "series": "mini",
+          "filename": "variant-notebook.webp",
+          "path": "characters/deepseek/variant-notebook.webp",
+          "label": "笔记本差分立绘",
+          "labelEn": "Notebook Variant",
+          "width": 1536,
+          "height": 2752,
+          "bytes": 337652,
+          "sha256": "680e48e76fae07fc817817ba6dc189b80d894ceca163575d38139ebc38359f0a",
+          "default": false,
+          "credit": "上善无形（原角色） · ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
+        },
+        {
+          "key": "chibi-sheet",
+          "series": "chibi-sheet",
+          "filename": "chibi-sheet.webp",
+          "path": "characters/deepseek/chibi-sheet.webp",
+          "label": "二头身 Q 版三视图",
+          "labelEn": "Chibi Turnaround",
+          "width": 1280,
+          "height": 715,
+          "bytes": 88486,
+          "sha256": "5202199d8a98de0ab8f964eac6313346638b401880d581813caa6ee020d993a1",
+          "default": false,
+          "credit": "社区二创整理（上游原型 上善无形 / ZipZipPipe）",
+          "license": "仅限非商业个人学习参考（如涉版权请联系 24 小时内下架）",
+          "sourceUrl": "https://xn--pssy23gqgbz2d718b.com/works/deepseek202611140007.html"
         }
       ]
     },
     "gpt": {
       "name": "GPT",
+      "personaPath": "characters/gpt/persona.md",
       "credit": "ZipZipPipe",
       "license": "CC BY-NC-SA 4.0",
       "assets": [
         {
           "key": "portrait",
+          "series": "core",
           "filename": "portrait.webp",
           "path": "characters/gpt/portrait.webp",
           "label": "正面立绘",
@@ -76,10 +187,12 @@
           "sha256": "41db34f873e240c12f50579afe01100bcbdd0ac974de93cfbffc5ecec02f0a3e",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
         },
         {
           "key": "sheet",
+          "series": "core",
           "filename": "sheet.webp",
           "path": "characters/gpt/sheet.webp",
           "label": "三视图",
@@ -90,17 +203,84 @@
           "sha256": "eaeb2e997341a609eaff19392f3654eafb89bfa15432c2dcbba92d81da5753d6",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
+        },
+        {
+          "key": "board",
+          "series": "board",
+          "filename": "board.webp",
+          "path": "characters/gpt/board.webp",
+          "label": "完整设定板",
+          "labelEn": "Full Board",
+          "width": 4200,
+          "height": 2380,
+          "bytes": 497742,
+          "sha256": "b2647223f3b7bb56991c0b36754843052157b2f6170a58a2174a8741c80acddd",
+          "default": false,
+          "credit": "lmy414（设定板补全） · ZipZipPipe（原立绘）",
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://github.com/lmy414/ai-chan-sheets"
+        },
+        {
+          "key": "board-derp-chibi",
+          "series": "board",
+          "filename": "board-derp-chibi.webp",
+          "path": "characters/gpt/board-derp-chibi.webp",
+          "label": "降智白紫龙娘 Q 版设定板",
+          "labelEn": "Derp Chibi Board",
+          "width": 4200,
+          "height": 2793,
+          "bytes": 670984,
+          "sha256": "7e34a514cf20fa562ad18ea32dff2b96fad989344eb860727dcfb0c6ff6c8222",
+          "default": false,
+          "credit": "lmy414（设定板补全） · 社区原型 / ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0（非商业二创整理）",
+          "sourceUrl": "https://github.com/lmy414/ai-chan-sheets"
+        },
+        {
+          "key": "mini",
+          "series": "mini",
+          "filename": "mini.webp",
+          "path": "characters/gpt/mini.webp",
+          "label": "小身版立绘",
+          "labelEn": "Mini Portrait",
+          "width": 720,
+          "height": 1280,
+          "bytes": 123494,
+          "sha256": "7ca41167a97cf7971f7fe3f8e0df34428a9cc7aaa1c672d3b6eb30324f42bbdd",
+          "default": false,
+          "credit": "ZipZipPipe（《大 AI 与小 AI 们》）",
+          "license": "作者开放分享再创作（非商业）",
+          "sourceUrl": "https://www.bilibili.com/video/BV1tE9XBbErS/"
+        },
+        {
+          "key": "chibi-sheet",
+          "series": "chibi-sheet",
+          "filename": "chibi-sheet.webp",
+          "path": "characters/gpt/chibi-sheet.webp",
+          "label": "二头身 Q 版三视图",
+          "labelEn": "Chibi Turnaround",
+          "width": 2560,
+          "height": 1440,
+          "bytes": 284306,
+          "sha256": "eda085b897637f0dbc19339c83f0fa2979dbe18692adf99117fcadf7488ac527",
+          "default": false,
+          "credit": "社区二创整理（上游角色设计 ZipZipPipe）",
+          "license": "仅限非商业个人学习参考（如涉版权请联系 24 小时内下架）",
+          "sourceUrl": "https://aigengtu.com/zh/meme/4028"
         }
       ]
     },
     "gemini": {
       "name": "Gemini",
+      "personaPath": "characters/gemini/persona.md",
       "credit": "ZipZipPipe",
       "license": "CC BY-NC-SA 4.0",
       "assets": [
         {
           "key": "portrait",
+          "series": "core",
           "filename": "portrait.webp",
           "path": "characters/gemini/portrait.webp",
           "label": "正面立绘",
@@ -111,10 +291,12 @@
           "sha256": "9a90bc82aac3510304002e689aab3c39969dbb6c6afcb024e6ea895470643b7a",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
         },
         {
           "key": "sheet",
+          "series": "core",
           "filename": "sheet.webp",
           "path": "characters/gemini/sheet.webp",
           "label": "三视图",
@@ -125,17 +307,68 @@
           "sha256": "952675ed8ed3de1f514dcba8daf7fc2b38c40a14889ec05b7364a953afb5f00a",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
+        },
+        {
+          "key": "board",
+          "series": "board",
+          "filename": "board.webp",
+          "path": "characters/gemini/board.webp",
+          "label": "完整设定板",
+          "labelEn": "Full Board",
+          "width": 4200,
+          "height": 1989,
+          "bytes": 540106,
+          "sha256": "5144d78cb4a0d1fca42e7c4d7fa09c1e71ad92912158b7afbed7d84b59de0315",
+          "default": false,
+          "credit": "lmy414（设定板补全） · ZipZipPipe（原立绘）",
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://github.com/lmy414/ai-chan-sheets"
+        },
+        {
+          "key": "mini",
+          "series": "mini",
+          "filename": "mini.webp",
+          "path": "characters/gemini/mini.webp",
+          "label": "小身版立绘",
+          "labelEn": "Mini Portrait",
+          "width": 720,
+          "height": 1280,
+          "bytes": 123616,
+          "sha256": "9776605bbb683d681d7f5b8343be68f1c3dd4ad768b22f6d45e047086673e1a5",
+          "default": false,
+          "credit": "ZipZipPipe（《大 AI 与小 AI 们》）",
+          "license": "作者开放分享再创作（非商业）",
+          "sourceUrl": "https://www.bilibili.com/video/BV1tE9XBbErS/"
+        },
+        {
+          "key": "chibi-sheet",
+          "series": "chibi-sheet",
+          "filename": "chibi-sheet.webp",
+          "path": "characters/gemini/chibi-sheet.webp",
+          "label": "Q 版三视图",
+          "labelEn": "Chibi Turnaround",
+          "width": 1280,
+          "height": 720,
+          "bytes": 171064,
+          "sha256": "b3224d8f2234e26c8a6d55a635f1ccaf09e786a97ce8437b52708ee9ef8a5384",
+          "default": false,
+          "credit": "社区二创整理（上游角色设计 ZipZipPipe）",
+          "license": "仅限非商业个人学习参考（如涉版权请联系 24 小时内下架）",
+          "sourceUrl": "https://xn--pssy23gqgbz2d718b.com/works/gemini202611130005.html"
         }
       ]
     },
     "claude": {
       "name": "Claude",
+      "personaPath": "characters/claude/persona.md",
       "credit": "ZipZipPipe",
       "license": "CC BY-NC-SA 4.0",
       "assets": [
         {
           "key": "portrait",
+          "series": "core",
           "filename": "portrait.webp",
           "path": "characters/claude/portrait.webp",
           "label": "正面立绘",
@@ -146,10 +379,12 @@
           "sha256": "7addb91e6730102ed311c2c84a0d2b25423a2a89f9d4f068d878bd05b3b4c6b7",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
         },
         {
           "key": "sheet",
+          "series": "core",
           "filename": "sheet.webp",
           "path": "characters/claude/sheet.webp",
           "label": "三视图",
@@ -160,17 +395,52 @@
           "sha256": "5a3bfa84defed77f0e85cc80f3951ee71fb70cee4e06731ec6dde5eefb2bda28",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
+        },
+        {
+          "key": "board",
+          "series": "board",
+          "filename": "board.webp",
+          "path": "characters/claude/board.webp",
+          "label": "完整设定板",
+          "labelEn": "Full Board",
+          "width": 4200,
+          "height": 3051,
+          "bytes": 1213200,
+          "sha256": "b00c195fb9d79ef9c05e2979136c326dab9e0b96dbfd5de7d71fe7b8fb3be1c0",
+          "default": false,
+          "credit": "lmy414（设定板补全） · ZipZipPipe（原立绘）",
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://github.com/lmy414/ai-chan-sheets"
+        },
+        {
+          "key": "mini",
+          "series": "mini",
+          "filename": "mini.webp",
+          "path": "characters/claude/mini.webp",
+          "label": "小身版立绘",
+          "labelEn": "Mini Portrait",
+          "width": 720,
+          "height": 1280,
+          "bytes": 138712,
+          "sha256": "1cedbac6a61c24be61829c37eb008a04f0f37b6211b93681f0399bf84b3998ef",
+          "default": false,
+          "credit": "ZipZipPipe（《大 AI 与小 AI 们》）",
+          "license": "作者开放分享再创作（非商业）",
+          "sourceUrl": "https://www.bilibili.com/video/BV1tE9XBbErS/"
         }
       ]
     },
     "glm": {
       "name": "GLM",
+      "personaPath": "characters/glm/persona.md",
       "credit": "ZipZipPipe",
       "license": "CC BY-NC-SA 4.0",
       "assets": [
         {
           "key": "portrait",
+          "series": "core",
           "filename": "portrait.webp",
           "path": "characters/glm/portrait.webp",
           "label": "正面立绘",
@@ -181,10 +451,12 @@
           "sha256": "8f1bb272802c7188fbdf281ffd64b7abde5871224b250f04a7397c48cb6b4a6a",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
         },
         {
           "key": "sheet",
+          "series": "core",
           "filename": "sheet.webp",
           "path": "characters/glm/sheet.webp",
           "label": "三视图",
@@ -195,17 +467,52 @@
           "sha256": "6a26ceb2fdfadbaffff46bc4a4f657858cca58f3a3703de9f2b5a341981ef15d",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
+        },
+        {
+          "key": "board",
+          "series": "board",
+          "filename": "board.webp",
+          "path": "characters/glm/board.webp",
+          "label": "完整设定板",
+          "labelEn": "Full Board",
+          "width": 4200,
+          "height": 2379,
+          "bytes": 642526,
+          "sha256": "748ab583b77f032c6eecd299ace410a8d7a2a8648c9bfb03a88576110568e77f",
+          "default": false,
+          "credit": "lmy414（设定板补全） · ZipZipPipe（原立绘）",
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://github.com/lmy414/ai-chan-sheets"
+        },
+        {
+          "key": "mini",
+          "series": "mini",
+          "filename": "mini.webp",
+          "path": "characters/glm/mini.webp",
+          "label": "小身版立绘",
+          "labelEn": "Mini Portrait",
+          "width": 720,
+          "height": 1280,
+          "bytes": 84066,
+          "sha256": "94f8f87a9d7911deeaa3ea53aded333735ef222113ac4389f06242fff94a366b",
+          "default": false,
+          "credit": "ZipZipPipe（《大 AI 与小 AI 们》）",
+          "license": "作者开放分享再创作（非商业）",
+          "sourceUrl": "https://www.bilibili.com/video/BV1tE9XBbErS/"
         }
       ]
     },
     "kimi": {
       "name": "Kimi",
+      "personaPath": "characters/kimi/persona.md",
       "credit": "ZipZipPipe",
       "license": "CC BY-NC-SA 4.0",
       "assets": [
         {
           "key": "portrait",
+          "series": "core",
           "filename": "portrait.webp",
           "path": "characters/kimi/portrait.webp",
           "label": "正面立绘",
@@ -216,10 +523,12 @@
           "sha256": "d31f116fba0fd7d5aa549e52a2b02b4d649a0f29d4f0074d909d4706f8221d0d",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
         },
         {
           "key": "sheet",
+          "series": "core",
           "filename": "sheet.webp",
           "path": "characters/kimi/sheet.webp",
           "label": "三视图",
@@ -230,17 +539,52 @@
           "sha256": "44d4d5a6e8a68d1384cc63ad0399943da8db5e22633cf467572ffa83a7bc3792",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
+        },
+        {
+          "key": "board",
+          "series": "board",
+          "filename": "board.webp",
+          "path": "characters/kimi/board.webp",
+          "label": "完整设定板",
+          "labelEn": "Full Board",
+          "width": 4200,
+          "height": 2168,
+          "bytes": 538486,
+          "sha256": "1118564c2db1f8fcf37d88fda7239c9a84b14cc79203474281f27a913f36ba3a",
+          "default": false,
+          "credit": "lmy414（设定板补全） · ZipZipPipe（原立绘）",
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://github.com/lmy414/ai-chan-sheets"
+        },
+        {
+          "key": "mini",
+          "series": "mini",
+          "filename": "mini.webp",
+          "path": "characters/kimi/mini.webp",
+          "label": "小身版立绘",
+          "labelEn": "Mini Portrait",
+          "width": 720,
+          "height": 1280,
+          "bytes": 114636,
+          "sha256": "c968f11210c096a5049eaf91d066fb30fdd6ace7463c55553435312b4b62cb5e",
+          "default": false,
+          "credit": "ZipZipPipe（《大 AI 与小 AI 们》）",
+          "license": "作者开放分享再创作（非商业）",
+          "sourceUrl": "https://www.bilibili.com/video/BV1tE9XBbErS/"
         }
       ]
     },
     "qwen": {
       "name": "Qwen",
+      "personaPath": "characters/qwen/persona.md",
       "credit": "ZipZipPipe",
       "license": "CC BY-NC-SA 4.0",
       "assets": [
         {
           "key": "portrait",
+          "series": "core",
           "filename": "portrait.webp",
           "path": "characters/qwen/portrait.webp",
           "label": "正面立绘",
@@ -251,10 +595,12 @@
           "sha256": "53bf3744fe82c914e97c29013f9729dac216508158814df75d0e6e08dfcd0a7f",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
         },
         {
           "key": "sheet",
+          "series": "core",
           "filename": "sheet.webp",
           "path": "characters/qwen/sheet.webp",
           "label": "三视图",
@@ -265,17 +611,52 @@
           "sha256": "5e2a0328f45d05ebea9d7734dee887cf5d4dc29c350251628ee92f7e687c3660",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
+        },
+        {
+          "key": "board",
+          "series": "board",
+          "filename": "board.webp",
+          "path": "characters/qwen/board.webp",
+          "label": "完整设定板",
+          "labelEn": "Full Board",
+          "width": 4200,
+          "height": 2150,
+          "bytes": 529062,
+          "sha256": "b8d4ac774683cc33fd8587b9ba3f41789eb69b85a3b3c5721d2bca989fa2bec5",
+          "default": false,
+          "credit": "lmy414（设定板补全） · ZipZipPipe（原立绘）",
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://github.com/lmy414/ai-chan-sheets"
+        },
+        {
+          "key": "mini",
+          "series": "mini",
+          "filename": "mini.webp",
+          "path": "characters/qwen/mini.webp",
+          "label": "小身版立绘",
+          "labelEn": "Mini Portrait",
+          "width": 720,
+          "height": 1280,
+          "bytes": 119740,
+          "sha256": "0dafed2622fb2d37a02467d68ca9d8246042b96a778433bc229a4a4399a685de",
+          "default": false,
+          "credit": "ZipZipPipe（《大 AI 与小 AI 们》）",
+          "license": "作者开放分享再创作（非商业）",
+          "sourceUrl": "https://www.bilibili.com/video/BV1tE9XBbErS/"
         }
       ]
     },
     "minimax": {
       "name": "MiniMax",
+      "personaPath": "characters/minimax/persona.md",
       "credit": "ZipZipPipe",
       "license": "CC BY-NC-SA 4.0",
       "assets": [
         {
           "key": "portrait",
+          "series": "core",
           "filename": "portrait.webp",
           "path": "characters/minimax/portrait.webp",
           "label": "正面立绘",
@@ -286,10 +667,12 @@
           "sha256": "fd70b3c656adf4e24b3c5e51c24ccc0780383f678fc6b8dfa26eb68d271b63df",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
         },
         {
           "key": "sheet",
+          "series": "core",
           "filename": "sheet.webp",
           "path": "characters/minimax/sheet.webp",
           "label": "三视图",
@@ -300,17 +683,52 @@
           "sha256": "f6746bece02ee592b14cf741dcc226f97af54e86c3460381c632a088808a2963",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
+        },
+        {
+          "key": "board",
+          "series": "board",
+          "filename": "board.webp",
+          "path": "characters/minimax/board.webp",
+          "label": "完整设定板",
+          "labelEn": "Full Board",
+          "width": 4200,
+          "height": 2634,
+          "bytes": 694238,
+          "sha256": "84a228aa0a5aa06000fefda7c5868a48d5a147d738e8b2811df637861ab942a0",
+          "default": false,
+          "credit": "lmy414（设定板补全） · ZipZipPipe（原立绘）",
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://github.com/lmy414/ai-chan-sheets"
+        },
+        {
+          "key": "board-octopus",
+          "series": "board",
+          "filename": "board-octopus.webp",
+          "path": "characters/minimax/board-octopus.webp",
+          "label": "章鱼风衣形态设定板",
+          "labelEn": "Octopus Coat Board",
+          "width": 4200,
+          "height": 2635,
+          "bytes": 982190,
+          "sha256": "06773ac4fd9fc8b735c64ab2340735481e9d2ea353417b482ffc24453a90bb3b",
+          "default": false,
+          "credit": "lmy414（设定板补全） · 社区二创",
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://github.com/lmy414/ai-chan-sheets"
         }
       ]
     },
     "grok": {
       "name": "Grok",
+      "personaPath": "characters/grok/persona.md",
       "credit": "ZipZipPipe",
       "license": "CC BY-NC-SA 4.0",
       "assets": [
         {
           "key": "portrait",
+          "series": "core",
           "filename": "portrait.webp",
           "path": "characters/grok/portrait.webp",
           "label": "正面立绘",
@@ -321,10 +739,12 @@
           "sha256": "0e6c0736bbdc44ac7840bc0f5c583c088f7eab6985faf3fa7deb9f59424d23d8",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
         },
         {
           "key": "sheet",
+          "series": "core",
           "filename": "sheet.webp",
           "path": "characters/grok/sheet.webp",
           "label": "三视图",
@@ -335,7 +755,40 @@
           "sha256": "27138aef150a167aa205803de051d34a0eebd20f2282ea8b88b9bb99a754e7bc",
           "default": true,
           "credit": "ZipZipPipe",
-          "license": "CC BY-NC-SA 4.0"
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://www.pixiv.net/artworks/148186519"
+        },
+        {
+          "key": "board",
+          "series": "board",
+          "filename": "board.webp",
+          "path": "characters/grok/board.webp",
+          "label": "完整设定板",
+          "labelEn": "Full Board",
+          "width": 4200,
+          "height": 2285,
+          "bytes": 659768,
+          "sha256": "db23b9d7cbb741f76ca0ef48ab0f316e15bf7b73baae902824b8b116d0fe2a73",
+          "default": false,
+          "credit": "lmy414（设定板补全） · ZipZipPipe（原立绘）",
+          "license": "CC BY-NC-SA 4.0",
+          "sourceUrl": "https://github.com/lmy414/ai-chan-sheets"
+        },
+        {
+          "key": "mini",
+          "series": "mini",
+          "filename": "mini.webp",
+          "path": "characters/grok/mini.webp",
+          "label": "小身版立绘",
+          "labelEn": "Mini Portrait",
+          "width": 720,
+          "height": 1280,
+          "bytes": 121784,
+          "sha256": "ff4c1bc722296c69a7b4b02e49bfec4b456886057f6453130dbbd51283642bd9",
+          "default": false,
+          "credit": "ZipZipPipe（《大 AI 与小 AI 们》）",
+          "license": "作者开放分享再创作（非商业）",
+          "sourceUrl": "https://www.bilibili.com/video/BV1tE9XBbErS/"
         }
       ]
     }

@@ -87,8 +87,8 @@ When DSH assembles a prompt and invokes `text(context)`, the plugin resolves the
 The npm package ships only lightweight text templates and code under MIT without bundling artwork. If you want models to read local portraits or turnaround sheets directly when generating images or checking visual details:
 
 - Open any role's **Images** panel in **Settings → Model Personas** to upload, rename, or remove local images;
-- Download optional WebP portraits (`portrait.webp`), turnaround sheets (`sheet.webp`), and chibi references (`chibi.webp`) for the 9 built-in roles from [dsh-model-persona-assets](https://github.com/HelloWorldGitHub114/dsh-model-persona-assets) (served via jsDelivr CDN with GitHub Raw fallback and SHA-256 verification);
-- Community fan-art reference assets are licensed under **CC BY-NC-SA 4.0** (credits: ZipZipPipe / 上善无形 / YunYueSama) for personal non-commercial use only.
+- Download optional WebP portraits (`portrait.webp`), turnaround sheets (`sheet.webp`), full character boards (`board.webp` with expressions, outfits & prop details), curated chibi turnarounds, and mini portraits for the 9 built-in roles from the cross-agent asset library [ai-persona-assets](https://github.com/HelloWorldGitHub114/ai-persona-assets) (served via jsDelivr CDN with GitHub Raw fallback and SHA-256 verification);
+- Community fan-art reference assets are for personal non-commercial study and creation only; per-file creator attributions and licenses are listed in `THIRD_PARTY_NOTICES.md`.
 
 ## Installation
 

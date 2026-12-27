@@ -87,8 +87,8 @@
 插件本体仅包含纯文本模板与代码（MIT 协议、几十 KB 轻量安装），不捆绑图片。若希望模型在作画或核对角色形象细节时直接读取本地原图：
 
 - 在 **设置 → 模型人设** 中展开任意角色的 **参考图** 面板，可添加本地图片、在线重命名或删除；
-- 内置 9 个角色支持按需下载正面立绘（`portrait.webp`）、三视图（`sheet.webp`）及 Q 版参考图（`chibi.webp`），素材托管于独立资产库 [dsh-model-persona-assets](https://github.com/HelloWorldGitHub114/dsh-model-persona-assets)（由 jsDelivr CDN 与 GitHub Raw 双通道提供，下载时自动进行 SHA-256 校验）；
-- 社区二创参考图素材遵循 **CC BY-NC-SA 4.0**（署名：ZipZipPipe / 上善无形 / YunYueSama），仅限个人非商业使用。
+- 内置 9 个角色支持按系列按需下载正面立绘（`portrait.webp`）、标准三视图（`sheet.webp`）、横版完整设定板（`board.webp`，含三视图/表情/服装/道具细节）、精选 Q 版三视图与小身版立绘，素材托管于跨 Agent 通用独立资产库 [ai-persona-assets](https://github.com/HelloWorldGitHub114/ai-persona-assets)（由 jsDelivr CDN 与 GitHub Raw 双通道提供，下载时自动进行 SHA-256 校验）；
+- 社区二创参考图素材仅限个人学习与非商业创作使用，逐文件原作者署名与对应许可详见资产库 `THIRD_PARTY_NOTICES.md`。
 
 ## 安装方式
 

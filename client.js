@@ -146,6 +146,7 @@ window.__ModuleLoader__.load({
 .mp-asset-thumb { display:block; width:100%; aspect-ratio:4/3; object-fit:contain; border-radius:6px; background:var(--dsw-alias-bg-layer-1); }
 .mp-asset-name { font-size:12px; font-weight:500; overflow-wrap:anywhere; }
 .mp-presets { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.mp-series-group { display:grid; gap:6px; padding-top:4px; }
 .mp-hidden-file { display:none; }
 `
 
@@ -309,18 +310,35 @@ window.__ModuleLoader__.load({
             element('span', { className: 'mp-hint' },
               `${t('presetAssets')}${rule.credit ? ` · ${rule.credit} (${status.catalog?.license || 'CC BY-NC-SA 4.0'})` : ''}`,
             ),
-            element('div', { className: 'mp-presets' },
-              ...presets.map(preset => {
-                const exists = localSet.has(preset.filename)
-                const label = locale === 'en' ? preset.labelEn : preset.label
-                const actionLabel = t(exists ? 'redownloadPreset' : 'downloadPreset')
-                return rawButton(
-                  `${actionLabel} ${label} (${formatBytes(preset.bytes)})`,
-                  () => change('/asset/download', { id: rule.id, key: preset.key, overwrite: true }, undefined, 'downloadedSummary', t('downloading')),
-                  { key: preset.key },
+            ...(() => {
+              const seriesMeta = status.catalog?.series ?? {}
+              const grouped = new Map()
+              for (const preset of presets) {
+                const key = preset.series || 'core'
+                if (!grouped.has(key)) grouped.set(key, [])
+                grouped.get(key).push(preset)
+              }
+              return [...grouped.entries()].map(([seriesKey, items]) => {
+                const meta = seriesMeta[seriesKey]
+                const groupTitle = meta ? (locale === 'en' ? meta.labelEn : meta.label) : seriesKey
+                return element('div', { key: seriesKey, className: 'mp-series-group' },
+                  grouped.size > 1 && element('span', { className: 'mp-hint' }, groupTitle),
+                  element('div', { className: 'mp-presets' },
+                    ...items.map(preset => {
+                      const exists = localSet.has(preset.filename)
+                      const label = locale === 'en' ? preset.labelEn : preset.label
+                      const actionLabel = t(exists ? 'redownloadPreset' : 'downloadPreset')
+                      const tip = [preset.credit, preset.license].filter(Boolean).join(' · ')
+                      return rawButton(
+                        `${actionLabel} ${label} (${formatBytes(preset.bytes)})`,
+                        () => change('/asset/download', { id: rule.id, key: preset.key, overwrite: true }, undefined, 'downloadedSummary', t('downloading')),
+                        { key: preset.key, title: tip || undefined },
+                      )
+                    }),
+                  ),
                 )
-              }),
-            ),
+              })
+            })(),
           ),
         )
       }
