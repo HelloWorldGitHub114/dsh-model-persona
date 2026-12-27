@@ -1,16 +1,22 @@
+import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
-import { apply, normalizePersona } from '../lib/index.js'
+import { apply, normalizeAssetFilename, normalizePersona } from '../lib/index.js'
 import { scorePattern, selectBestRule, tokenizeAscii } from '../lib/matcher.js'
 
 const defaults = new URL('../defaults/', import.meta.url)
 const builtinRules = JSON.parse(readFileSync(new URL('personas.json', defaults), 'utf8')).rules
-const builtinText = id => readFileSync(new URL(`personas/${id}.md`, defaults), 'utf8').trim()
+const builtinText = id => readFileSync(new URL(`personas/${id}/persona.md`, defaults), 'utf8').trim()
 const API = '/api/dsh-model-persona'
+const TINY_PNG = Buffer.from([
+  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+  0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+])
+const TINY_WEBP = Buffer.from('RIFF\x10\x00\x00\x00WEBPVP8 \x04\x00\x00\x00\x00\x00\x00\x00', 'binary')
 
 function fixture(testContext, configure = () => ({}), services = true) {
   const root = mkdtempSync(join(tmpdir(), 'dsh-model-persona-'))
@@ -57,8 +63,20 @@ function fixture(testContext, configure = () => ({}), services = true) {
     return response.json()
   }
 
+  async function requestRaw(path, method = 'GET', body) {
+    const basePath = path.split('?')[0]
+    const route = routes.get(`${API}${basePath}`)
+    assert.ok(route, `缺少路由 ${basePath}`)
+    assert.deepEqual(route.methods, [method])
+    return route.fetch(new Request(`http://localhost${API}${path}`, {
+      method,
+      body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
+      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+    }))
+  }
+
   return {
-    root, section, routes, commands, warnings, request, personasDir, rulesPath: join(personasDir, 'rules.json'),
+    root, section, routes, commands, warnings, request, requestRaw, personasDir, rulesPath: join(personasDir, 'rules.json'),
     prompt: model => section.text({ modelSelection: { model } }),
     dispose: () => disposers.reverse().forEach(dispose => dispose()),
   }
@@ -151,12 +169,23 @@ test('本步固定模型覆盖实时选择，后者缺失时回退到会话初�
   assert.equal(plugin.section.order, 3)
 })
 
-test('同名本地 Markdown 自动覆盖、热更新并在删除后回退', async context => {
+test('同名本地 Markdown 自动覆盖、热更新并在删除后回退（兼容旧版平铺与一键整理）', async context => {
   const plugin = fixture(context)
-  const file = join(plugin.personasDir, 'deepseek.md')
+  const legacyFile = join(plugin.personasDir, 'deepseek.md')
   mkdirSync(plugin.personasDir)
-  writeFileSync(file, '# 私有人设')
-  assert.equal(plugin.prompt('deepseek-v4'), '# 私有人设')
+  writeFileSync(legacyFile, '# 旧版平铺私有人设')
+  assert.equal(plugin.prompt('deepseek-v4'), '# 旧版平铺私有人设')
+  const beforeMigrate = await plugin.request('/status')
+  assert.deepEqual(beforeMigrate.legacyPersonas, [{ id: 'deepseek', from: 'deepseek.md', to: 'deepseek/persona.md' }])
+
+  const migrated = await plugin.request('/migrate-layout', {})
+  assert.equal(migrated.moved.length, 1)
+  assert.equal(migrated.status.legacyPersonas.length, 0)
+  assert.equal(existsSync(legacyFile), false)
+
+  const file = join(plugin.personasDir, 'deepseek', 'persona.md')
+  assert.equal(existsSync(file), true)
+  assert.equal(plugin.prompt('deepseek-v4'), '# 旧版平铺私有人设')
   writeFileSync(file, '# 热更新后的私有人设')
   assert.equal(plugin.prompt('deepseek-v4'), '# 热更新后的私有人设')
   const { match } = await plugin.request('/test', { model: 'deepseek-v4' })
@@ -167,7 +196,6 @@ test('同名本地 Markdown 自动覆盖、热更新并在删除后回退', asyn
   assert.equal(match.hasUserPersona, true)
   rmSync(file)
   assert.equal(plugin.prompt('deepseek-v4'), builtinText('deepseek'))
-  assert.deepEqual(readdirSync(plugin.personasDir), [])
 })
 
 test('外部映射替代默认规则，兼容旧格式与目录设置并热加载规则文件', context => {
@@ -250,20 +278,20 @@ test('HTTP 保存版本规则、切换开关、恢复规则与重置正文', asy
   const baseline = await plugin.request('/rule/delete', { id: deepseek.id })
   assert.equal(baseline.status.rules.find(rule => rule.id === deepseek.id).source, 'builtin')
   assert.equal(plugin.prompt('deepseek'), '# 本地正文')
-  await plugin.request('/persona/reset', { persona: 'deepseek.md' })
+  await plugin.request('/persona/reset', { persona: 'deepseek/persona.md' })
   assert.equal(plugin.prompt('deepseek'), builtinText('deepseek'))
 
   const deleted = await plugin.request('/rule/delete', { id: draft.id, deleteFile: true })
   assert.equal(deleted.status.hasUserRulesFile, false)
   assert.equal(existsSync(join(plugin.personasDir, draft.persona)), false)
-  assert.deepEqual(readdirSync(join(plugin.personasDir, 'versions')), [])
+  assert.equal(existsSync(join(plugin.personasDir, 'versions')), false)
   assert.equal(plugin.prompt('provider/gpt-6.3astra'), builtinText('gpt'))
 })
 
 test('规则和正文独立保存，冗余覆盖不会留下配置文件', async context => {
   const plugin = fixture(context)
   const deepseek = builtinRules.find(rule => rule.id === 'deepseek')
-  const content = readFileSync(new URL('personas/deepseek.md', defaults), 'utf8')
+  const content = readFileSync(new URL('personas/deepseek/persona.md', defaults), 'utf8')
   const unchanged = await plugin.request('/rule/save', { ...deepseek, content })
   assert.equal(unchanged.status.hasUserRulesFile, false)
   assert.deepEqual(readdirSync(plugin.root), [])
@@ -271,8 +299,8 @@ test('规则和正文独立保存，冗余覆盖不会留下配置文件', async
   assert.ok(existsSync(plugin.rulesPath))
   const restored = await plugin.request('/rule/save', { ...deepseek, content: '# 只存正文' })
   assert.equal(restored.status.hasUserRulesFile, false)
-  assert.deepEqual(readdirSync(plugin.personasDir), ['deepseek.md'])
-  await plugin.request('/persona/reset', { persona: 'deepseek.md' })
+  assert.deepEqual(readdirSync(join(plugin.personasDir, 'deepseek')), ['persona.md'])
+  await plugin.request('/persona/reset', { persona: 'deepseek/persona.md' })
   assert.deepEqual(readdirSync(plugin.personasDir), [])
 })
 
@@ -304,9 +332,9 @@ test('清除规则 API 与斜杠命令恢复默认并保留用户正文，卸载
   assert.equal(command.recordInput, false)
   const result = await command.handler()
   assert.equal(result.kind, 'success')
-  assert.match(result.text, /Markdown 人设文件已保留/)
+  assert.match(result.text, /Markdown 人设与参考图文件已保留/)
   assert.equal(plugin.prompt('deepseek'), rule.content)
-  assert.deepEqual(readdirSync(plugin.personasDir), ['deepseek.md'])
+  assert.deepEqual(readdirSync(join(plugin.personasDir, 'deepseek')), ['persona.md'])
   plugin.dispose()
   assert.equal(plugin.routes.size, 0)
   assert.equal(plugin.commands.size, 0)
@@ -333,7 +361,7 @@ test('connection 与 commands 在插件启动后异步就绪时仍可完成注�
   const cmds = { register: register(commands, 'name') }
   waiters.get('connection')({ get: k => k === 'connection' ? conn : undefined, effect: fn => fn() })
   waiters.get('commands')({ get: k => k === 'commands' ? cmds : undefined, effect: fn => fn() })
-  assert.equal(routes.size, 6)
+  assert.equal(routes.size, 12)
   assert.ok(commands.has('model-persona-clear'))
   const resp = await routes.get('/api/dsh-model-persona/status').fetch(new Request('http://localhost/api/dsh-model-persona/status'))
   assert.equal(resp.status, 200)
@@ -419,4 +447,111 @@ test('Web bundle 注册中英词典和两个设置入口，复用同一面板', 
   assert.equal(settings.component().props.localeStore.getSnapshot(), 'en')
   assert.equal(bundleConfig.component().type, settings.component().type)
   assert.equal(slots.get('settings.section.icon').component().type, 'svg')
+})
+
+test('角色参考图按角色隔离注入，支持上传、流读取、改名、删除与非法文件拦截', async context => {
+  const plugin = fixture(context)
+  // 单张图：仅命中该角色时注入单行路径，其他角色零注入
+  const up1 = await plugin.request('/asset/upload', {
+    id: 'kimi', filename: 'sheet.webp', dataBase64: TINY_WEBP.toString('base64'),
+  })
+  assert.equal(up1.filename, 'sheet.webp')
+  const kimiPrompt1 = plugin.prompt('kimi-k3.2-flash')
+  assert.ok(kimiPrompt1.includes('\n\n- 形象参考图：'))
+  assert.ok(kimiPrompt1.endsWith('/kimi/sheet.webp'))
+  assert.equal(plugin.prompt('deepseek-v4.1-flash'), builtinText('deepseek'))
+
+  // 多张图：按 portrait -> sheet -> 自定义 稳定排序，多行输出
+  await plugin.request('/asset/upload', {
+    id: 'kimi', filename: 'portrait.webp', dataBase64: `data:image/webp;base64,${TINY_WEBP.toString('base64')}`,
+  })
+  await plugin.request('/asset/upload', {
+    id: 'kimi', filename: '冬装差分.png', dataBase64: TINY_PNG.toString('base64'),
+  })
+  const kimiPrompt3 = plugin.prompt('kimi-k3.2-flash')
+  const lines = kimiPrompt3.split('\n')
+  const idxPortrait = lines.findIndex(line => line.endsWith('/kimi/portrait.webp'))
+  const idxSheet = lines.findIndex(line => line.endsWith('/kimi/sheet.webp'))
+  const idxCustom = lines.findIndex(line => line.endsWith('/kimi/冬装差分.png'))
+  assert.ok(idxPortrait > 0 && idxSheet > idxPortrait && idxCustom > idxSheet)
+
+  // 读取缩略图二进制流
+  const imgResp = await plugin.requestRaw('/asset/file?id=kimi&file=portrait.webp')
+  assert.equal(imgResp.status, 200)
+  assert.equal(imgResp.headers.get('content-type'), 'image/webp')
+  assert.deepEqual(Buffer.from(await imgResp.arrayBuffer()), TINY_WEBP)
+
+  // 改名（省略后缀自动沿用原后缀）与重名冲突拦截
+  const renamed = await plugin.request('/asset/rename', { id: 'kimi', from: '冬装差分.png', to: '礼服差分' })
+  assert.equal(renamed.filename, '礼服差分.png')
+  assert.equal((await plugin.request('/asset/rename', { id: 'kimi', from: '礼服差分.png', to: 'sheet.webp' }, 400)).error, 'asset-conflict')
+
+  // 拦截非法文件名与伪造图片魔数
+  assert.throws(() => normalizeAssetFilename('../evil.png'), /invalid-asset/)
+  assert.throws(() => normalizeAssetFilename('note.txt'), /invalid-asset/)
+  assert.equal((await plugin.request('/asset/upload', {
+    id: 'kimi', filename: 'fake.png', dataBase64: Buffer.from('not-a-png-file').toString('base64'),
+  }, 400)).error, 'invalid-image')
+
+  // 删除全部参考图后自动清理空目录并恢复纯文本提示词
+  for (const filename of ['portrait.webp', 'sheet.webp', '礼服差分.png']) {
+    await plugin.request('/asset/delete', { id: 'kimi', filename })
+  }
+  assert.equal(existsSync(join(plugin.personasDir, 'kimi')), false)
+  assert.equal(plugin.prompt('kimi-k3.2-flash'), builtinText('kimi'))
+})
+
+test('按需下载参考图支持双源兜底、SHA-256 校验与批量跳过已存在文件', async context => {
+  const seenUrls = []
+  const sha = createHash('sha256').update(TINY_WEBP).digest('hex')
+  const plugin = fixture(context, root => {
+    const catalogFile = join(root, 'catalog.json')
+    writeFileSync(catalogFile, JSON.stringify({
+      schemaVersion: 1,
+      repository: 'example/assets',
+      baseUrls: ['https://cdn.example/assets/', 'https://raw.example/assets/'],
+      license: 'CC BY-NC-SA 4.0',
+      characters: {
+        kimi: {
+          name: 'Kimi', credit: 'ZipZipPipe', license: 'CC BY-NC-SA 4.0',
+          assets: [
+            { key: 'portrait', filename: 'portrait.webp', path: 'characters/kimi/portrait.webp', label: '正面立绘', labelEn: 'Portrait', bytes: TINY_WEBP.length, sha256: sha, default: true },
+            { key: 'sheet', filename: 'sheet.webp', path: 'characters/kimi/sheet.webp', label: '三视图', labelEn: 'Turnaround Sheet', bytes: TINY_WEBP.length, sha256: sha, default: true },
+          ],
+        },
+        deepseek: {
+          name: 'DeepSeek', credit: 'ZipZipPipe', license: 'CC BY-NC-SA 4.0',
+          assets: [
+            { key: 'chibi', filename: 'chibi.webp', path: 'characters/deepseek/chibi.webp', label: 'Q版', labelEn: 'Chibi', bytes: TINY_WEBP.length, sha256: sha, default: false },
+          ],
+        },
+      },
+    }))
+    return {
+      assetsCatalogFile: catalogFile,
+      fetch: async url => {
+        seenUrls.push(url)
+        // 模拟主 CDN 失败、自动回退到备用 Raw 源
+        if (url.startsWith('https://cdn.example/')) return new Response('error', { status: 503 })
+        return new Response(TINY_WEBP, { status: 200 })
+      },
+    }
+  })
+
+  // 单张下载（触发主源失败 -> 备用源成功）
+  const single = await plugin.request('/asset/download', { id: 'kimi', key: 'portrait' })
+  assert.equal(single.downloaded.length, 1)
+  assert.ok(seenUrls.some(url => url.startsWith('https://cdn.example/')))
+  assert.ok(seenUrls.some(url => url.startsWith('https://raw.example/')))
+
+  // 批量下载 defaults：跳过已存在的 portrait.webp，只补下 sheet.webp，且不下载 default=false 的 chibi.webp
+  const batch = await plugin.request('/asset/download', { bundle: 'defaults', overwrite: false })
+  assert.deepEqual(batch.skipped.map(item => item.filename), ['portrait.webp'])
+  assert.deepEqual(batch.downloaded.map(item => item.filename), ['sheet.webp'])
+  assert.equal(existsSync(join(plugin.personasDir, 'deepseek', 'chibi.webp')), false)
+
+  // 可单独按需下载非默认 Q 版图
+  const chibi = await plugin.request('/asset/download', { id: 'deepseek', key: 'chibi' })
+  assert.equal(chibi.downloaded[0].filename, 'chibi.webp')
+  assert.ok(plugin.prompt('deepseek-v4.1-flash').endsWith('/deepseek/chibi.webp'))
 })

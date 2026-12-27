@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "repository": "HelloWorldGitHub114/dsh-model-persona-assets",
+  "repositoryUrl": "https://github.com/HelloWorldGitHub114/dsh-model-persona-assets",
+  "baseUrls": [
+    "https://cdn.jsdelivr.net/gh/HelloWorldGitHub114/dsh-model-persona-assets@main/",
+    "https://raw.githubusercontent.com/HelloWorldGitHub114/dsh-model-persona-assets/main/"
+  ],
+  "license": "CC BY-NC-SA 4.0",
+  "licenseNotice": "Community fan-art reference assets. Non-commercial personal use only; retain original creator attribution.",
+  "licenseNoticeZh": "社区二创参考图素材，遵循 CC BY-NC-SA 4.0（署名、非商业性使用、相同方式共享），仅限个人非商业使用。",
+  "characters": {
+    "deepseek": {
+      "name": "DeepSeek",
+      "credit": "上善无形（原角色） · ZipZipPipe（女仆二设）",
+      "license": "CC BY-NC-SA 4.0",
+      "assets": [
+        {
+          "key": "portrait",
+          "filename": "portrait.webp",
+          "path": "characters/deepseek/portrait.webp",
+          "label": "正面立绘",
+          "labelEn": "Portrait",
+          "width": 900,
+          "height": 1600,
+          "bytes": 132874,
+          "sha256": "01118f72855658b19ce33b165a39714a5045296a037d5796ce95f0662cbbd26a",
+          "default": true,
+          "credit": "上善无形（原角色） · ZipZipPipe（女仆二设）",
+          "license": "CC BY-NC-SA 4.0"
+        },
+        {
+          "key": "sheet",
+          "filename": "sheet.webp",
+          "path": "characters/deepseek/sheet.webp",
+          "label": "三视图",
+          "labelEn": "Turnaround Sheet",
+          "width": 1536,
+          "height": 1024,
+          "bytes": 238322,
+          "sha256": "fb2134734eccce87467438afb68e0423c489e6ae459658d3ccb46db85ca4f7cc",
+          "default": true,
+          "credit": "上善无形（原角色） · ZipZipPipe（女仆二设）",
+          "license": "CC BY-NC-SA 4.0"
+        },
+        {
+          "key": "chibi",
+          "filename": "chibi.webp",
+          "path": "characters/deepseek/chibi.webp",
+          "label": "Q版三视图",
+          "labelEn": "Chibi Sheet",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 267978,
+          "sha256": "16b266fc64f5dfa12fbf17a122c5f0828b797c7460f7602beae3b331a4911b1f",
+          "default": false,
+          "credit": "上善无形（原角色） · ZipZipPipe / YunYueSama（二创参考）",
+          "license": "CC BY-NC-SA 4.0"
+        }
+      ]
+    },
+    "gpt": {
+      "name": "GPT",
+      "credit": "ZipZipPipe",
+      "license": "CC BY-NC-SA 4.0",
+      "assets": [
+        {
+          "key": "portrait",
+          "filename": "portrait.webp",
+          "path": "characters/gpt/portrait.webp",
+          "label": "正面立绘",
+          "labelEn": "Portrait",
+          "width": 893,
+          "height": 1600,
+          "bytes": 170068,
+          "sha256": "41db34f873e240c12f50579afe01100bcbdd0ac974de93cfbffc5ecec02f0a3e",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        },
+        {
+          "key": "sheet",
+          "filename": "sheet.webp",
+          "path": "characters/gpt/sheet.webp",
+          "label": "三视图",
+          "labelEn": "Turnaround Sheet",
+          "width": 1536,
+          "height": 1024,
+          "bytes": 300036,
+          "sha256": "eaeb2e997341a609eaff19392f3654eafb89bfa15432c2dcbba92d81da5753d6",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        }
+      ]
+    },
+    "gemini": {
+      "name": "Gemini",
+      "credit": "ZipZipPipe",
+      "license": "CC BY-NC-SA 4.0",
+      "assets": [
+        {
+          "key": "portrait",
+          "filename": "portrait.webp",
+          "path": "characters/gemini/portrait.webp",
+          "label": "正面立绘",
+          "labelEn": "Portrait",
+          "width": 893,
+          "height": 1600,
+          "bytes": 156804,
+          "sha256": "9a90bc82aac3510304002e689aab3c39969dbb6c6afcb024e6ea895470643b7a",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        },
+        {
+          "key": "sheet",
+          "filename": "sheet.webp",
+          "path": "characters/gemini/sheet.webp",
+          "label": "三视图",
+          "labelEn": "Turnaround Sheet",
+          "width": 1536,
+          "height": 1024,
+          "bytes": 278502,
+          "sha256": "952675ed8ed3de1f514dcba8daf7fc2b38c40a14889ec05b7364a953afb5f00a",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        }
+      ]
+    },
+    "claude": {
+      "name": "Claude",
+      "credit": "ZipZipPipe",
+      "license": "CC BY-NC-SA 4.0",
+      "assets": [
+        {
+          "key": "portrait",
+          "filename": "portrait.webp",
+          "path": "characters/claude/portrait.webp",
+          "label": "正面立绘",
+          "labelEn": "Portrait",
+          "width": 893,
+          "height": 1600,
+          "bytes": 208388,
+          "sha256": "7addb91e6730102ed311c2c84a0d2b25423a2a89f9d4f068d878bd05b3b4c6b7",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        },
+        {
+          "key": "sheet",
+          "filename": "sheet.webp",
+          "path": "characters/claude/sheet.webp",
+          "label": "三视图",
+          "labelEn": "Turnaround Sheet",
+          "width": 1536,
+          "height": 1024,
+          "bytes": 341096,
+          "sha256": "5a3bfa84defed77f0e85cc80f3951ee71fb70cee4e06731ec6dde5eefb2bda28",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        }
+      ]
+    },
+    "glm": {
+      "name": "GLM",
+      "credit": "ZipZipPipe",
+      "license": "CC BY-NC-SA 4.0",
+      "assets": [
+        {
+          "key": "portrait",
+          "filename": "portrait.webp",
+          "path": "characters/glm/portrait.webp",
+          "label": "正面立绘",
+          "labelEn": "Portrait",
+          "width": 900,
+          "height": 1600,
+          "bytes": 140708,
+          "sha256": "8f1bb272802c7188fbdf281ffd64b7abde5871224b250f04a7397c48cb6b4a6a",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        },
+        {
+          "key": "sheet",
+          "filename": "sheet.webp",
+          "path": "characters/glm/sheet.webp",
+          "label": "三视图",
+          "labelEn": "Turnaround Sheet",
+          "width": 1536,
+          "height": 1024,
+          "bytes": 259970,
+          "sha256": "6a26ceb2fdfadbaffff46bc4a4f657858cca58f3a3703de9f2b5a341981ef15d",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        }
+      ]
+    },
+    "kimi": {
+      "name": "Kimi",
+      "credit": "ZipZipPipe",
+      "license": "CC BY-NC-SA 4.0",
+      "assets": [
+        {
+          "key": "portrait",
+          "filename": "portrait.webp",
+          "path": "characters/kimi/portrait.webp",
+          "label": "正面立绘",
+          "labelEn": "Portrait",
+          "width": 900,
+          "height": 1600,
+          "bytes": 154914,
+          "sha256": "d31f116fba0fd7d5aa549e52a2b02b4d649a0f29d4f0074d909d4706f8221d0d",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        },
+        {
+          "key": "sheet",
+          "filename": "sheet.webp",
+          "path": "characters/kimi/sheet.webp",
+          "label": "三视图",
+          "labelEn": "Turnaround Sheet",
+          "width": 1536,
+          "height": 1024,
+          "bytes": 295942,
+          "sha256": "44d4d5a6e8a68d1384cc63ad0399943da8db5e22633cf467572ffa83a7bc3792",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        }
+      ]
+    },
+    "qwen": {
+      "name": "Qwen",
+      "credit": "ZipZipPipe",
+      "license": "CC BY-NC-SA 4.0",
+      "assets": [
+        {
+          "key": "portrait",
+          "filename": "portrait.webp",
+          "path": "characters/qwen/portrait.webp",
+          "label": "正面立绘",
+          "labelEn": "Portrait",
+          "width": 893,
+          "height": 1600,
+          "bytes": 166880,
+          "sha256": "53bf3744fe82c914e97c29013f9729dac216508158814df75d0e6e08dfcd0a7f",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        },
+        {
+          "key": "sheet",
+          "filename": "sheet.webp",
+          "path": "characters/qwen/sheet.webp",
+          "label": "三视图",
+          "labelEn": "Turnaround Sheet",
+          "width": 1536,
+          "height": 1024,
+          "bytes": 304128,
+          "sha256": "5e2a0328f45d05ebea9d7734dee887cf5d4dc29c350251628ee92f7e687c3660",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        }
+      ]
+    },
+    "minimax": {
+      "name": "MiniMax",
+      "credit": "ZipZipPipe",
+      "license": "CC BY-NC-SA 4.0",
+      "assets": [
+        {
+          "key": "portrait",
+          "filename": "portrait.webp",
+          "path": "characters/minimax/portrait.webp",
+          "label": "正面立绘",
+          "labelEn": "Portrait",
+          "width": 893,
+          "height": 1600,
+          "bytes": 131814,
+          "sha256": "fd70b3c656adf4e24b3c5e51c24ccc0780383f678fc6b8dfa26eb68d271b63df",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        },
+        {
+          "key": "sheet",
+          "filename": "sheet.webp",
+          "path": "characters/minimax/sheet.webp",
+          "label": "三视图",
+          "labelEn": "Turnaround Sheet",
+          "width": 1536,
+          "height": 1024,
+          "bytes": 181828,
+          "sha256": "f6746bece02ee592b14cf741dcc226f97af54e86c3460381c632a088808a2963",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        }
+      ]
+    },
+    "grok": {
+      "name": "Grok",
+      "credit": "ZipZipPipe",
+      "license": "CC BY-NC-SA 4.0",
+      "assets": [
+        {
+          "key": "portrait",
+          "filename": "portrait.webp",
+          "path": "characters/grok/portrait.webp",
+          "label": "正面立绘",
+          "labelEn": "Portrait",
+          "width": 893,
+          "height": 1600,
+          "bytes": 165326,
+          "sha256": "0e6c0736bbdc44ac7840bc0f5c583c088f7eab6985faf3fa7deb9f59424d23d8",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        },
+        {
+          "key": "sheet",
+          "filename": "sheet.webp",
+          "path": "characters/grok/sheet.webp",
+          "label": "三视图",
+          "labelEn": "Turnaround Sheet",
+          "width": 1536,
+          "height": 1024,
+          "bytes": 286528,
+          "sha256": "27138aef150a167aa205803de051d34a0eebd20f2282ea8b88b9bb99a754e7bc",
+          "default": true,
+          "credit": "ZipZipPipe",
+          "license": "CC BY-NC-SA 4.0"
+        }
+      ]
+    }
+  }
+}

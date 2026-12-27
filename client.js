@@ -20,8 +20,24 @@ window.__ModuleLoader__.load({
         filename: '人设文件名', content: '人设 Markdown 正文',
         save: '保存', cancel: '取消', saved: '已保存，下一次组装系统提示词时生效。',
         loading: '正在读取…', retry: '重试', failed: '操作失败', empty: '暂无规则。',
+        assets: '参考图', assetsEmpty: '尚未添加本地参考图。',
+        uploadAsset: '+ 添加本地图片', renameAsset: '改名', deleteAsset: '删除',
+        downloadAllDefaults: '下载默认参考图',
+        downloadAllConfirm: '下载 9 个内置角色的立绘与三视图（WebP，CC BY-NC-SA 4.0 仅限个人非商用，已存在文件跳过）？',
+        downloadPreset: '下载', redownloadPreset: '重下', downloading: '正在下载…',
+        presetAssets: '可选预设图', downloadedSummary: '参考图已更新。',
+        migrateHint: '检测到旧版平铺人设文件，可一键整理到各角色独立文件夹。',
+        migrateBtn: '整理为角色文件夹',
+        assetsFooter: '可选参考图库（CC BY-NC-SA 4.0，仅限非商用）',
+        assetCountSuffix: '张参考图',
         'bad-request': '请填写有效的规则 ID、匹配关键词和文件名。',
-        'invalid-persona': '请填写安全的相对人设文件名，例如 gpt-6.3-astra.md。',
+        'invalid-persona': '请填写安全的相对人设文件名，例如 gpt-6.3-astra/persona.md。',
+        'invalid-asset': '请使用有效的图片文件名（支持 png / webp / jpg）。',
+        'invalid-image': '图片内容无效或超过 10 MB 大小限制。',
+        'asset-conflict': '同名参考图已存在，请换一个文件名。',
+        'unknown-asset': '找不到对应的预设参考图。',
+        'download-failed': '参考图下载失败，请检查网络连接后重试。',
+        'not-found': '找不到目标文件。',
         'unsafe-path': '路径不可写或指向人设目录以外。',
         'rule-conflict': '规则 ID 已被占用，或原规则已删除。',
         'unknown-rule': '找不到这条规则。', 'storage-error': '无法读取或写入人设文件，请检查 DSH 日志。',
@@ -39,8 +55,24 @@ window.__ModuleLoader__.load({
         filename: 'Persona filename', content: 'Persona Markdown text',
         save: 'Save', cancel: 'Cancel', saved: 'Saved. Changes apply the next time the system prompt is assembled.',
         loading: 'Loading…', retry: 'Retry', failed: 'Could not complete the operation', empty: 'No rules yet.',
+        assets: 'Images', assetsEmpty: 'No local reference images yet.',
+        uploadAsset: '+ Add local image', renameAsset: 'Rename', deleteAsset: 'Delete',
+        downloadAllDefaults: 'Download default images',
+        downloadAllConfirm: 'Download portraits & turnaround sheets for 9 built-in roles (WebP, CC BY-NC-SA 4.0 non-commercial, skips existing files)?',
+        downloadPreset: 'Download', redownloadPreset: 'Re-download', downloading: 'Downloading…',
+        presetAssets: 'Optional presets', downloadedSummary: 'Reference images updated.',
+        migrateHint: 'Legacy flat persona files detected. You can organize them into per-character folders.',
+        migrateBtn: 'Organize into folders',
+        assetsFooter: 'Optional reference asset catalog (CC BY-NC-SA 4.0, non-commercial)',
+        assetCountSuffix: 'image(s)',
         'bad-request': 'Enter a valid rule ID, match keywords, and filename.',
-        'invalid-persona': 'Enter a safe relative filename, such as gpt-6.3-astra.md.',
+        'invalid-persona': 'Enter a safe relative filename, such as gpt-6.3-astra/persona.md.',
+        'invalid-asset': 'Enter a valid image filename (png / webp / jpg).',
+        'invalid-image': 'Invalid image data or file exceeds the 10 MB limit.',
+        'asset-conflict': 'A reference image with this filename already exists.',
+        'unknown-asset': 'The requested preset reference image was not found.',
+        'download-failed': 'Failed to download reference images. Check your network and try again.',
+        'not-found': 'The requested file was not found.',
         'unsafe-path': 'The path is not writable or points outside the persona folder.',
         'rule-conflict': 'The rule ID is in use, or the original rule has been deleted.',
         'unknown-rule': 'The rule was not found.', 'storage-error': 'Could not read or write persona files. Check the DSH log.',
@@ -48,6 +80,8 @@ window.__ModuleLoader__.load({
     }
 
     // 对照页面基址构造 Host 请求，兼容 DSH 挂载在子路径的部署。
+    const apiUrl = path => new URL(`${API}${path}`, document.baseURI).href
+
     async function request(path, signal, body) {
       const options = { credentials: 'same-origin', cache: 'no-store', signal }
       if (body !== undefined) {
@@ -55,16 +89,29 @@ window.__ModuleLoader__.load({
         options.headers = { 'content-type': 'application/json' }
         options.body = JSON.stringify(body)
       }
-      const response = await fetch(new URL(`${API}${path}`, document.baseURI).href, options)
+      const response = await fetch(apiUrl(path), options)
       const result = await response.json().catch(() => null)
       if (!response.ok || !result || result.ok === false) throw new Error(result?.error ?? `HTTP ${response.status}`)
       return result
     }
 
+    const formatBytes = bytes => bytes >= 1024 * 1024
+      ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+      : `${Math.max(1, Math.round(bytes / 1024))} KB`
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result || ''))
+        reader.onerror = () => reject(new Error('invalid-image'))
+        reader.readAsDataURL(file)
+      })
+    }
+
     const CSS = `
 .mp-root { display:grid; gap:12px; width:100%; max-width:760px; color:var(--dsw-alias-label-primary); }
-.mp-card, .mp-editor { display:grid; gap:12px; padding:16px 18px; border:1px solid var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l2)); border-radius:var(--dsw-radius-xl, 12px); background:var(--dsw-alias-settings-card-fill, var(--dsw-alias-bg-layer-2)); min-width:0; }
-.mp-editor { padding:12px; background:var(--dsw-alias-bg-layer-1); }
+.mp-card, .mp-editor, .mp-assets, .mp-banner { display:grid; gap:12px; padding:16px 18px; border:1px solid var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l2)); border-radius:var(--dsw-radius-xl, 12px); background:var(--dsw-alias-settings-card-fill, var(--dsw-alias-bg-layer-2)); min-width:0; }
+.mp-editor, .mp-assets, .mp-banner { padding:12px; background:var(--dsw-alias-bg-layer-1); }
 .mp-title { margin:0; font-size:15px; font-weight:600; line-height:22px; }
 .mp-row, .mp-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
 .mp-row { justify-content:space-between; gap:8px 12px; }
@@ -72,8 +119,10 @@ window.__ModuleLoader__.load({
 .mp-info { flex:1 1 200px; min-width:0; overflow-wrap:anywhere; }
 .mp-name { font-size:14px; font-weight:550; }
 .mp-badge { border:1px solid var(--dsw-alias-border-l2); border-radius:999px; padding:1px 7px; color:var(--dsw-alias-label-secondary); font-size:11px; }
-.mp-badge[data-source="override"], .mp-badge[data-source="user"], .mp-badge[data-source="custom"] { color:var(--dsw-alias-brand-primary); }
+.mp-badge[data-source="override"], .mp-badge[data-source="user"], .mp-badge[data-source="custom"], .mp-badge[data-source="assets"] { color:var(--dsw-alias-brand-primary); }
 .mp-hint { margin:0; color:var(--dsw-alias-label-secondary); font-size:12px; line-height:18px; overflow-wrap:anywhere; }
+.mp-link { color:var(--dsw-alias-brand-primary); text-decoration:none; }
+.mp-link:hover { text-decoration:underline; }
 .mp-root button, .mp-root input, .mp-root textarea { box-sizing:border-box; min-height:32px; border-radius:var(--dsw-radius-md, 8px); border:1px solid var(--dsw-alias-border-l2); background:var(--dsw-alias-bg-layer-1); color:inherit; font:inherit; font-size:13px; padding:5px 10px; }
 .mp-root input, .mp-root textarea { min-width:0; width:100%; }
 .mp-test-input { flex:1 1 180px; }
@@ -92,6 +141,12 @@ window.__ModuleLoader__.load({
 .mp-result { display:grid; gap:6px; font-size:13px; overflow-wrap:anywhere; }
 .mp-result pre { max-height:280px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; padding:8px; background:var(--dsw-alias-bg-layer-1); border-radius:var(--dsw-radius-md, 8px); }
 .mp-error { color:var(--dsw-alias-state-error-primary); }
+.mp-asset-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(168px, 1fr)); gap:10px; }
+.mp-asset-card { display:grid; gap:6px; padding:8px; border:1px solid var(--dsw-alias-border-l2); border-radius:var(--dsw-radius-md, 8px); background:var(--dsw-alias-settings-card-fill, var(--dsw-alias-bg-layer-2)); }
+.mp-asset-thumb { display:block; width:100%; aspect-ratio:4/3; object-fit:contain; border-radius:6px; background:var(--dsw-alias-bg-layer-1); }
+.mp-asset-name { font-size:12px; font-weight:500; overflow-wrap:anywhere; }
+.mp-presets { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.mp-hidden-file { display:none; }
 `
 
     const titleFor = (rule, locale) => locale === 'en' ? rule.nameEn : rule.name
@@ -104,11 +159,13 @@ window.__ModuleLoader__.load({
     function SettingsPanel({ t, localeStore, withTitle }) {
       const [status, setStatus] = React.useState(null)
       const [busy, setBusy] = React.useState(false)
+      const [notice, setNotice] = React.useState('')
       const [error, setError] = React.useState('')
-      const [saved, setSaved] = React.useState(false)
       const [model, setModel] = React.useState('')
       const [result, setResult] = React.useState(null)
       const [editor, setEditor] = React.useState(null)
+      const [assetsRuleId, setAssetsRuleId] = React.useState(null)
+      const [renaming, setRenaming] = React.useState(null)
       const [confirmKey, setConfirmKey] = React.useState('')
       const life = React.useRef(null)
       const pending = React.useRef(false)
@@ -125,46 +182,148 @@ window.__ModuleLoader__.load({
         return () => controller.abort()
       }, [])
 
-      async function run(path, body, onSuccess) {
+      async function run(path, body, onSuccess, pendingNotice = '') {
         if (pending.current) return
         const { signal } = life.current
         pending.current = true
         setConfirmKey('')
         setBusy(true)
-        setSaved(false)
+        setNotice(pendingNotice)
         setError('')
         try {
           const next = await request(path, signal, body)
           if (!signal.aborted) onSuccess(next)
         } catch (failure) {
-          if (!signal.aborted) setError(failure.message)
+          if (!signal.aborted) {
+            setNotice('')
+            setError(failure.message)
+          }
         } finally {
           pending.current = false
           if (!signal.aborted) setBusy(false)
         }
       }
 
-      const change = (path, body, after) => run(path, body, next => {
+      const change = (path, body, after, messageKey = 'saved', pendingNotice = '') => run(path, body, next => {
         setStatus(next.status)
         setResult(null)
-        setSaved(true)
-        after?.(next.status)
-      })
+        setNotice(t(messageKey))
+        after?.(next.status, next)
+      }, pendingNotice)
+
       const button = (label, onClick, props = {}) => element('button', { type: 'button', disabled: busy, onClick, ...props }, t(label))
+      const rawButton = (text, onClick, props = {}) => element('button', { type: 'button', disabled: busy, onClick, ...props }, text)
       const open = rule => {
         setConfirmKey('')
+        setAssetsRuleId(null)
+        setRenaming(null)
         setEditor({ originalId: rule?.id ?? null, draft: draftFor(rule) })
       }
-      const confirmButton = (key, label, confirmLabel, action) => confirmKey === key
+      const toggleAssets = rule => {
+        setConfirmKey('')
+        setRenaming(null)
+        setEditor(null)
+        setAssetsRuleId(current => current === rule.id ? null : rule.id)
+      }
+      const confirmButton = (key, label, confirmLabel, action, props = {}) => confirmKey === key
         ? element('span', { className: 'mp-actions' },
             element('span', { className: 'mp-hint' }, t(confirmLabel)),
             button('confirmYes', action, { className: 'mp-error' }),
             button('cancel', () => setConfirmKey('')),
           )
-        : button(label, () => setConfirmKey(key))
+        : button(label, () => setConfirmKey(key), props)
       const resetRule = rule => change('/rule/delete', { id: rule.id }, () => {
         if (editor?.originalId === rule.id) setEditor(null)
       })
+
+      async function handleUploadFile(rule, event) {
+        const file = event.target.files?.[0]
+        event.target.value = ''
+        if (!file) return
+        try {
+          const dataBase64 = await readFileAsDataUrl(file)
+          void change('/asset/upload', { id: rule.id, filename: file.name, dataBase64 }, undefined, 'downloadedSummary')
+        } catch (failure) {
+          setError(failure.message || 'invalid-image')
+        }
+      }
+
+      function renderAssetsPanel(rule) {
+        const localFiles = rule.assets ?? []
+        const localSet = new Set(localFiles.map(item => item.filename))
+        const presets = rule.catalogAssets ?? []
+        const inputId = `mp-upload-${rule.id}`
+
+        return element('div', { className: 'mp-assets' },
+          element('div', { className: 'mp-row' },
+            element('span', { className: 'mp-hint' }, `${rule.assetDir}/`),
+            element('div', { className: 'mp-actions' },
+              element('input', {
+                id: inputId, type: 'file', accept: 'image/png,image/webp,image/jpeg',
+                className: 'mp-hidden-file', disabled: busy,
+                onChange: event => void handleUploadFile(rule, event),
+              }),
+              button('uploadAsset', () => document.getElementById(inputId)?.click(), { className: 'mp-primary' }),
+            ),
+          ),
+          localFiles.length
+            ? element('div', { className: 'mp-asset-grid' },
+                ...localFiles.map(item => {
+                  const isRenaming = renaming?.ruleId === rule.id && renaming?.from === item.filename
+                  const thumbUrl = apiUrl(`/asset/file?id=${encodeURIComponent(rule.id)}&file=${encodeURIComponent(item.filename)}&v=${Math.round(item.mtimeMs)}`)
+                  return element('div', { key: item.filename, className: 'mp-asset-card' },
+                    element('a', { href: thumbUrl, target: '_blank', rel: 'noopener noreferrer' },
+                      element('img', { className: 'mp-asset-thumb', src: thumbUrl, alt: item.filename, loading: 'lazy' }),
+                    ),
+                    isRenaming
+                      ? element('form', {
+                          className: 'mp-field',
+                          onSubmit: event => {
+                            event.preventDefault()
+                            const nextName = renaming.to.trim()
+                            if (!nextName) return
+                            change('/asset/rename', { id: rule.id, from: item.filename, to: nextName }, () => setRenaming(null), 'downloadedSummary')
+                          },
+                        },
+                        element('input', {
+                          value: renaming.to, disabled: busy, autoFocus: true,
+                          onChange: event => setRenaming(current => ({ ...current, to: event.target.value })),
+                        }),
+                        element('div', { className: 'mp-actions' },
+                          button('save', undefined, { type: 'submit', className: 'mp-primary' }),
+                          button('cancel', () => setRenaming(null)),
+                        ))
+                      : [
+                          element('span', { key: 'name', className: 'mp-asset-name', title: item.path }, item.filename),
+                          element('span', { key: 'size', className: 'mp-hint' }, formatBytes(item.size)),
+                          element('div', { key: 'acts', className: 'mp-actions' },
+                            button('renameAsset', () => setRenaming({ ruleId: rule.id, from: item.filename, to: item.filename })),
+                            button('deleteAsset', () => change('/asset/delete', { id: rule.id, filename: item.filename }, undefined, 'downloadedSummary')),
+                          ),
+                        ],
+                  )
+                }),
+              )
+            : element('p', { className: 'mp-hint' }, t('assetsEmpty')),
+          presets.length > 0 && element('div', { className: 'mp-field' },
+            element('span', { className: 'mp-hint' },
+              `${t('presetAssets')}${rule.credit ? ` · ${rule.credit} (${status.catalog?.license || 'CC BY-NC-SA 4.0'})` : ''}`,
+            ),
+            element('div', { className: 'mp-presets' },
+              ...presets.map(preset => {
+                const exists = localSet.has(preset.filename)
+                const label = locale === 'en' ? preset.labelEn : preset.label
+                const actionLabel = t(exists ? 'redownloadPreset' : 'downloadPreset')
+                return rawButton(
+                  `${actionLabel} ${label} (${formatBytes(preset.bytes)})`,
+                  () => change('/asset/download', { id: rule.id, key: preset.key, overwrite: true }, undefined, 'downloadedSummary', t('downloading')),
+                  { key: preset.key },
+                )
+              }),
+            ),
+          ),
+        )
+      }
 
       function renderEditor(rule) {
         const { draft, originalId } = editor
@@ -199,7 +358,7 @@ window.__ModuleLoader__.load({
           field('id', 'id', { required: true, pattern: '[A-Za-z0-9][A-Za-z0-9._\\-]*', placeholder: 'gpt-6.3-astra' }),
           field(locale === 'en' ? 'nameEn' : 'name', 'displayName'),
           field('match', 'patterns', { required: true, placeholder: 'gpt-6.3-astra, gpt-6.3astra' }),
-          field('persona', 'filename', { required: true, placeholder: 'gpt-6.3-astra.md' }),
+          field('persona', 'filename', { required: true, placeholder: 'gpt-6.3-astra/persona.md' }),
         ),
         field('content', 'content', { rows: 7, spellCheck: false }, 'textarea'),
         element('div', { className: 'mp-actions' },
@@ -220,12 +379,15 @@ window.__ModuleLoader__.load({
         const badge = rule.source === 'custom' ? 'custom'
           : rule.source === 'override' || rule.personaSource === 'user' ? 'override' : rule.personaSource
         const canResetRule = rule.source === 'override' || (rule.source === 'builtin' && !rule.enabled)
+        const assetCount = rule.assets?.length ?? 0
+        const assetsButtonLabel = assetCount > 0 ? `${t('assets')} (${assetCount})` : t('assets')
         return element('div', { key: rule.id, className: 'mp-rule' },
           element('div', { className: 'mp-row' },
             element('div', { className: 'mp-info' },
               element('div', { className: 'mp-actions' },
                 element('span', { className: 'mp-name' }, label),
                 element('span', { className: 'mp-badge', 'data-source': badge }, t(badge)),
+                assetCount > 0 && element('span', { className: 'mp-badge', 'data-source': 'assets' }, `${assetCount} ${t('assetCountSuffix')}`),
               ),
               element('p', { className: 'mp-hint', title: rule.match.join(', ') }, rule.match.join(', ')),
             ),
@@ -235,10 +397,12 @@ window.__ModuleLoader__.load({
                 'aria-label': `${t('enabled')} · ${label}`,
                 onClick: () => change('/rule/save', { ...rulePayload(rule), enabled: !rule.enabled }),
               }),
+              rawButton(assetsButtonLabel, () => toggleAssets(rule), { className: assetsRuleId === rule.id ? 'mp-primary' : undefined }),
               button('edit', () => open(rule)),
               canResetRule && button('resetRule', () => resetRule(rule)),
             ),
           ),
+          assetsRuleId === rule.id && renderAssetsPanel(rule),
           editor?.originalId === rule.id && renderEditor(rule),
         )
       }
@@ -261,7 +425,9 @@ window.__ModuleLoader__.load({
         result && element('div', { className: 'mp-result', role: 'status' }, hit ? [
           element('strong', { key: 'name' }, titleFor(hit.rule, locale)),
           element('p', { key: 'score', className: 'mp-hint' }, `${t('score')} ${hit.score} · ${t('keyword')} ${hit.matchedPattern}`),
-          element('p', { key: 'source', className: 'mp-hint' }, `${t('ruleSource')} ${t(hit.rule.source)} · ${t('personaSource')} ${t(hit.personaSource)}`),
+          element('p', { key: 'source', className: 'mp-hint' },
+            `${t('ruleSource')} ${t(hit.rule.source)} · ${t('personaSource')} ${t(hit.personaSource)}${hit.assets?.length ? ` · ${hit.assets.length} ${t('assetCountSuffix')}` : ''}`,
+          ),
           hit.content && element('details', { key: 'preview' },
             element('summary', null, t('preview')),
             element('pre', null, hit.content),
@@ -278,7 +444,7 @@ window.__ModuleLoader__.load({
           ),
           !status && button('retry', () => run('/status', undefined, setStatus)),
         ),
-        saved && element('p', { className: 'mp-hint', role: 'status' }, t('saved')),
+        notice && element('p', { className: 'mp-hint', role: 'status' }, notice),
         !status && !error && element('p', { className: 'mp-hint', role: 'status' }, t('loading')),
         status && testPanel,
         status && element('div', { className: 'mp-card' },
@@ -286,6 +452,10 @@ window.__ModuleLoader__.load({
             element('h3', { className: 'mp-title' }, t('rules')),
             element('div', { className: 'mp-actions' },
               button('newRule', () => open(null), { className: 'mp-primary' }),
+              status.catalog?.repository && confirmButton(
+                'download-all', 'downloadAllDefaults', 'downloadAllConfirm',
+                () => change('/asset/download', { bundle: 'defaults', overwrite: false }, undefined, 'downloadedSummary', t('downloading')),
+              ),
               status.hasUserRulesFile && confirmButton(
                 'reset-all', 'resetAll', 'resetAllConfirm',
                 () => change('/reset-rules', {}, () => setEditor(null)),
@@ -293,9 +463,19 @@ window.__ModuleLoader__.load({
             ),
           ),
           element('p', { className: 'mp-hint', title: status.personasDir }, status.personasDir),
+          status.legacyPersonas?.length > 0 && element('div', { className: 'mp-banner' },
+            element('div', { className: 'mp-row' },
+              element('p', { className: 'mp-hint' }, `${t('migrateHint')} (${status.legacyPersonas.map(item => item.from).join(', ')})`),
+              button('migrateBtn', () => change('/migrate-layout', {}), { className: 'mp-primary' }),
+            ),
+          ),
           editor?.originalId === null && renderEditor(null),
           !status.rules.length && element('p', { className: 'mp-hint' }, t('empty')),
           ...status.rules.map(renderRule),
+          status.catalog?.repositoryUrl && element('p', { className: 'mp-hint' },
+            `${t('assetsFooter')} · `,
+            element('a', { className: 'mp-link', href: status.catalog.repositoryUrl, target: '_blank', rel: 'noopener noreferrer' }, status.catalog.repository),
+          ),
         ),
       )
     }

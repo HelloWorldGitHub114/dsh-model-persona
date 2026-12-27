@@ -1,7 +1,7 @@
 {
   "name": "dsh-model-persona",
-  "version": "1.0.1",
-  "description": "按当前会话模型实时切换并注入对应人设（支持中转站前缀/版本号模糊匹配、内置 9 大模型默认人设与本地私有覆盖）。 · Model-aware dynamic system prompt persona injector for DeepSeek Harness with fuzzy relay matching, 9 built-in personas, UI editor, and local overrides.",
+  "version": "1.1.0",
+  "description": "按当前会话模型实时切换并注入对应人设与本地角色参考图（支持中转站前缀/版本号匹配、内置 9 大模型人设、每角色独立目录与可选立绘/三视图下载）。 · Model-aware dynamic system prompt persona & reference image injector for DeepSeek Harness with scored relay matching, 9 built-in personas, per-character folders, and optional portrait/turnaround downloads.",
   "license": "MIT",
   "author": "HelloWorldGitHub114",
   "repository": {

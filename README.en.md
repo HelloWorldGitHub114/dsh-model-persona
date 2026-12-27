@@ -32,8 +32,9 @@
 
 - **9 Ready-to-Use Built-in Personas**: Ships defaults for DeepSeek, GPT, Gemini, Claude, GLM, Kimi, Qwen, MiniMax, and Grok—each keeping work deliverables strictly free of roleplay, with concise anti-cliché rules on DeepSeek and anti-hedging rules on GPT.
 - **Scored Matching for Relay Prefixes & Model Versions**: Scores matches on token boundaries, coverage, and segment position rather than fragile prefix stripping—cleanly handles variants like `deepseek-v4.1-flash` or prefixed/suffixed `gpt-6.3-astra`, and ensures version-specific rules (`gpt-6.3-astra`) automatically outrank generic family rules (`gpt`).
-- **Clean Public / Private Two-Layer Override**: Built-in public templates live inside the package; your personal edits live outside the repo in `~/.dsh/personas/`. Upgrades and Git syncs never touch or expose private personas.
-- **Built-in Settings UI & Live Match Tester**: Includes a **Settings → Model Persona** page and Plugin Details card with an interactive model-ID tester, rule switches, inline Markdown editor, and one-click reset.
+- **Clean Public / Private Two-Layer Override**: Built-in public templates live inside the package; your personal edits live outside the repo in `~/.dsh/personas/<id>/`. Legacy flat `~/.dsh/personas/<id>.md` files remain automatically supported with a one-click organize button in Settings.
+- **Optional Per-Character Reference Images**: Store portraits, turnaround sheets, or custom variant images (`png` / `webp` / `jpg`) inside each role's folder via the visual image manager, or optionally download ready-made WebP sets for the 9 built-in roles. Local image paths are appended only for the active role when present—zero overhead for roles without images.
+- **Built-in Settings UI & Live Match Tester**: Includes a **Settings → Model Persona** page and Plugin Details card with an interactive model-ID tester, rule switches, visual image manager, inline Markdown editor, and one-click reset.
 - **Zero Wasted Tokens**: Registered as a dynamic `ctx.systemPrompt.section()` callback; mid-session model swaps apply on the very next turn, and unmatched models return an empty string (dropped by DSH).
 
 ## Built-in Personas
@@ -76,10 +77,18 @@ When DSH assembles a prompt and invokes `text(context)`, the plugin resolves the
 
 ### Two-Layer Storage
 
-- **Package defaults (read-only)**: `<package>/defaults/personas.json` and `<package>/defaults/personas/*.md`.
-- **User overrides (`~/.dsh/personas/`)**: Any matching `.md` file in `~/.dsh/personas/` overrides the bundled template automatically (hot-reloaded by `mtime + size`); custom rules and toggles are saved to `~/.dsh/personas/rules.json` only when modified (`zero config files` by default).
+- **Package defaults (read-only)**: `<package>/defaults/personas.json` and `<package>/defaults/personas/<id>/persona.md`.
+- **User overrides (`~/.dsh/personas/`)**: `~/.dsh/personas/<id>/persona.md` overrides the bundled template automatically (legacy flat `<id>.md` is also read automatically); image files in the same folder (`portrait.webp`, `sheet.webp`, `chibi.webp`, or custom files) are appended to the active role's prompt; custom rules and toggles are saved to `~/.dsh/personas/rules.json` only when modified (`zero config files` by default).
 
 </details>
+
+## Character Reference Images (Optional)
+
+The npm package ships only lightweight text templates and code under MIT without bundling artwork. If you want models to read local portraits or turnaround sheets directly when generating images or checking visual details:
+
+- Open any role's **Images** panel in **Settings → Model Personas** to upload, rename, or remove local images;
+- Download optional WebP portraits (`portrait.webp`), turnaround sheets (`sheet.webp`), and chibi references (`chibi.webp`) for the 9 built-in roles from [dsh-model-persona-assets](https://github.com/HelloWorldGitHub114/dsh-model-persona-assets) (served via jsDelivr CDN with GitHub Raw fallback and SHA-256 verification);
+- Community fan-art reference assets are licensed under **CC BY-NC-SA 4.0** (credits: ZipZipPipe / 上善无形 / YunYueSama) for personal non-commercial use only.
 
 ## Installation
 

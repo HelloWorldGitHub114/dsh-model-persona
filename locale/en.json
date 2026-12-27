@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Model Personas",
-    "description": "Switch system prompt personas with the active model, including relayed and versioned model IDs. Comes with nine built-in personas, a match tester and editor, and private overrides stored in the local DSH data directory.",
+    "description": "Switch system prompt personas and local character reference images with the active model, including relayed and versioned model IDs. Comes with nine built-in personas, a match tester, per-character folders, and optional portrait/turnaround sheet downloads.",
     "detail": "README.en.md"
   }
 }
